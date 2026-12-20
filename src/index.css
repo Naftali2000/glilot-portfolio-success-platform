@@ -398,6 +398,11 @@ label:has(input[type='checkbox']) { cursor: pointer; }
     min-height: 44px;
   }
   [data-slot='button'][data-size^='icon'] { min-width: 44px; }
+  /* Small custom controls get a comfortable tap area on phones too. */
+  ul[aria-label='Filter requests by status'] button,
+  thead button,
+  [data-sidebar='trigger'] { min-height: 40px; }
+  [data-slot='dialog-close'].absolute { min-width: 44px; min-height: 44px; top: 0.5rem; right: 0.5rem; display: inline-flex; align-items: center; justify-content: center; }
   input, select, textarea { font-size: 16px !important; }
 }
 

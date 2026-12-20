@@ -36,7 +36,7 @@ Password for all: `glilot-demo` (the login page also has one-click buttons).
 
 | Account | Sees |
 | --- | --- |
-| admin@glilot.demo | Everything; can reset the demo data |
+| admin@glilot.demo | Everything; can reset the demo data and upload a whole workbook |
 | partner.a@glilot.demo, partner.b@..., partner.c@... | Everything; approves only their own relationships |
 | founder@accesspilot.demo (one per portfolio company) | Their own company's requests and progress |
 
@@ -44,7 +44,7 @@ Password for all: `glilot-demo` (the login page also has one-click buttons).
 
 ```bash
 npm install
-npm test          # 48 tests: every planted trap, reworded notes, expiring holds, permissions
+npm test          # 56 tests: every planted trap, reworded notes, expiring holds, permissions, uploads
 npx vercel dev    # app + API (storage falls back to memory without Upstash)
 ```
 

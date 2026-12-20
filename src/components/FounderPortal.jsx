@@ -297,7 +297,7 @@ export default function FounderPortal({
                 type="button"
                 onClick={() => openWizard(o.type)}
                 data-slot="card"
-                className="group text-left rounded-lg p-3 -m-3 sm:m-0 sm:p-3 hover:bg-muted/70 transition-colors space-y-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group text-left rounded-lg p-3 hover:bg-muted/70 transition-colors space-y-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                   <Icon className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
