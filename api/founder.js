@@ -68,5 +68,23 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, request: { requestId: newReq['Request ID'] } });
   }
 
+  // The founder answers a "Needs clarification" request in the portal. The
+  // answer is appended to that request only, and it goes back to review.
+  if (body.action === 'addDetail') {
+    const text = String(body.text || '').trim().slice(0, 1000);
+    if (text.length < 5) return res.status(400).json({ error: 'Please add a little more detail.' });
+    const state = await loadState();
+    const r = state.portfolioRequests.find((x) => x['Request ID'] === body.requestId && x['Portfolio ID'] === user.portfolioId);
+    if (!r) return res.status(404).json({ error: 'Unknown request' });
+    if (r.Status !== 'Needs clarification') return res.status(409).json({ error: 'This request does not need more detail right now.' });
+    const day = new Date().toISOString().slice(0, 10);
+    r.Details = `${r.Details}\n\nFounder update (${day}): ${text}`.slice(0, 4000);
+    r.Status = 'In review';
+    r['Founder Updated'] = day;
+    audit(state, user, 'request.clarified', r['Request ID']);
+    await saveState(state);
+    return res.status(200).json({ ok: true });
+  }
+
   return res.status(400).json({ error: 'Unknown action' });
 }

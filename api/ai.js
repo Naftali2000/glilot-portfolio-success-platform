@@ -30,7 +30,7 @@ export default async function handler(req, res) {
       if (error) return res.status(404).json({ error });
       if (evalItem.eligibilityStatus === 'BLOCKED') return res.status(409).json({ error: 'Blocked by guardrails; no draft.' });
       const tone = TONES.includes(body.tone) ? body.tone : TONES[0];
-      const out = await draftOutreachAI({ request: match.request, company: match.company, evalItem, tone });
+      const out = await draftOutreachAI({ request: match.request, company: match.company, evalItem, tone, asOf: match.asOf });
       return res.status(200).json({ live: true, ...out });
     }
     return res.status(400).json({ error: 'Unknown action' });

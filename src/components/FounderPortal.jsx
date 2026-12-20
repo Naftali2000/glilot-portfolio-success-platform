@@ -50,8 +50,8 @@ function statusSentence(req) {
   if (m > 0) return `You have ${m} meeting${m === 1 ? '' : 's'} booked. Names are shown below.`;
   if (p > 0 && v > 0) return `We found ${people(v)} who fit and have asked ${p} so far. We'll share names as soon as someone says yes.`;
   if (p > 0) return `We've asked ${people(p)} and are waiting for a yes.`;
+  if (req.glilotStatus === 'Needs clarification') return 'We need a little more detail from you before we ask anyone.';
   if (v > 0) return `We found ${people(v)} who fit. Your Glilot lead will ask them next.`;
-  if (req.glilotStatus === 'Needs clarification') return 'We need a little more detail before we can find the right people.';
   return "We're still looking for the right people for this request.";
 }
 
@@ -111,10 +111,40 @@ function RequestTimeline({ req }) {
   );
 }
 
+// Answer a "Needs clarification" request right where it is asked.
+function ClarifyForm({ requestId, onAddDetail }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function send(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await onAddDetail({ requestId, text: text.trim() });
+      setText('');
+    } catch (err) {
+      setError(err.message);
+    }
+    setBusy(false);
+  }
+  return (
+    <form onSubmit={send} className="space-y-2">
+      <Label htmlFor={`clarify-${requestId}`} className="text-xs text-muted-foreground font-normal">
+        Add the industry, company size, roles or timing you prefer. It goes straight back to the Glilot team.
+      </Label>
+      <Textarea id={`clarify-${requestId}`} rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="For example: mid-size banks, 1,000 to 5,000 employees, CISO or Head of IAM, January" />
+      {error && <p className="text-xs text-destructive">{error}</p>}
+      <Button type="submit" size="sm" disabled={busy || text.trim().length < 5}>{busy ? 'Sending...' : 'Send the details'}</Button>
+    </form>
+  );
+}
+
 export default function FounderPortal({
   projectedView,
   onSubmitNewRequest,
   onIntakeReview,
+  onAddDetail,
   onTokenUsage
 }) {
   const { company, requests, rbacPolicy } = projectedView;
@@ -416,7 +446,10 @@ export default function FounderPortal({
                       <span className="text-muted-foreground">{req.desiredTiming === 'Flexible' ? 'Timing flexible' : `Wanted by ${req.desiredTiming}`}</span>
                       <span className="text-slate-400">· Sent {req.submittedDate} · {req.requestId}</span>
                     </div>
-                    <h3 className="text-sm font-semibold text-foreground">{req.details}</h3>
+                    <h3 className="text-sm font-semibold text-foreground">{String(req.details).split('\n\nFounder update ')[0]}</h3>
+                    {String(req.details).split('\n\nFounder update ').slice(1).map((u, i) => (
+                      <p key={i} className="text-xs text-muted-foreground border-l-2 border-border pl-2.5 mt-1">You added {u}</p>
+                    ))}
                   </div>
                   <div className="text-[11px] text-muted-foreground">{req.assignedLead}</div>
                 </div>
@@ -429,7 +462,13 @@ export default function FounderPortal({
                   <Alert className="border-amber-200 bg-amber-50/70 dark:border-amber-500/30 dark:bg-amber-500/10">
                     <AlertCircle className="text-amber-600" />
                     <AlertTitle>We need a bit more from you</AlertTitle>
-                    <AlertDescription>Tell your Glilot lead the industry, company size or timing you prefer, and we can find more people.</AlertDescription>
+                    <AlertDescription className="w-full">
+                      {onAddDetail ? (
+                        <ClarifyForm requestId={req.requestId} onAddDetail={onAddDetail} />
+                      ) : (
+                        'Tell your Glilot lead the industry, company size or timing you prefer, and we can find more people.'
+                      )}
+                    </AlertDescription>
                   </Alert>
                 )}
 

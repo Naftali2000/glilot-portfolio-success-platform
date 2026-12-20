@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { LayoutDashboard, Send, Database, Sparkles, Layers, AlertCircle, Loader2, PieChart, Inbox } from 'lucide-react';
 import { api } from './api';
 import { toast } from 'sonner';
@@ -9,13 +9,15 @@ import { Toaster } from '@/components/ui/sonner';
 import { useTheme } from './theme';
 import { todayISO } from './engine/matchingEngine';
 import TopNav from './components/TopNav';
-import Overview from './components/Overview';
+// Charts and the spreadsheet reader load only when their screen opens, so
+// founders and the first page never download them.
+const Overview = lazy(() => import('./components/Overview'));
 import AppSidebar from './components/AppSidebar';
 import Login from './components/Login';
 import FounderPortal from './components/FounderPortal';
 import InternalConsole from './components/InternalConsole';
 import ObertTracker from './components/ObertTracker';
-import DataLab from './components/DataLab';
+const DataLab = lazy(() => import('./components/DataLab'));
 import NetworkInsights from './components/NetworkInsights';
 import ArchitectureTab from './components/ArchitectureTab';
 
@@ -184,6 +186,11 @@ export default function App() {
               return out.request;
             }}
             onIntakeReview={(payload) => api.founderAction('intakeReview', payload)}
+            onAddDetail={async (payload) => {
+              await api.founderAction('addDetail', payload);
+              await refresh();
+              toast.success('Thanks. The Glilot team has your details.');
+            }}
             onTokenUsage={handleTokenUsage}
           />
         )
@@ -195,6 +202,7 @@ export default function App() {
               <p className="text-sm text-muted-foreground max-w-3xl">{section.purpose}</p>
             </div>
 
+            <Suspense fallback={<Skeleton className="h-72 rounded-xl" />}>
             {internalTab === 'overview' && (
               <Overview state={state} user={user} asOf={asOf} onGo={setInternalTab} onOpenRequest={openRequest} />
             )}
@@ -238,6 +246,7 @@ export default function App() {
             {internalTab === 'architecture' && (
               <ArchitectureTab tokenStats={tokenStats} storageMode={internal.storageMode} aiConfigured={internal.aiConfigured} aiPaidTier={internal.aiPaidTier} />
             )}
+            </Suspense>
           </>
         )
       )}

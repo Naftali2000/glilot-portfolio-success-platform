@@ -333,6 +333,7 @@ export default function InternalConsole({
                 <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-[11px]">
                   <span className="text-muted-foreground">
                     {r['Request Type']} · {r['Desired Timing']}
+                    {r['Founder Updated'] && <span className="text-foreground/80"> · founder added detail {r['Founder Updated']}</span>}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <StatusBadge tone={item.eligible.length ? 'success' : 'neutral'}>

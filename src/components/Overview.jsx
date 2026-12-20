@@ -100,7 +100,21 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
     const outcome = OUTCOME_ORDER.filter((s) => outcomes.has(s)).map((s) => ({ status: s, count: outcomes.get(s), fill: OUTCOME_COLOR[s] }));
 
     const asks = insights.unmetSignals.slice(0, 4).map((u) => ({ id: u.executive['Executive ID'], topic: u.signalTitle, who: `${u.executive.Name}, ${u.executive.Role} at ${u.executive.Company}`, note: u.latestNote['Note ID'] }));
-    return { matches, status, companies, holds, demand, outcome, asks };
+    // Business impact, from the same data. Each figure says how it is counted.
+    const answered = ['Meeting accepted', 'Introduced', 'Declined'].reduce((n, k) => n + (outcomes.get(k) || 0), 0);
+    const meetings = outcomes.get('Meeting accepted') || 0;
+    const covered = matches.filter((m) => m.eligible.length > 0).length;
+    const subDate = new Map(state.portfolioRequests.map((r) => [r['Request ID'], r['Submitted Date']]));
+    const days = (state.obertQueue || [])
+      .filter((q) => q.approvedAt && subDate.get(q.requestId))
+      .map((q) => Math.max(0, Math.round((new Date(q.approvedAt) - new Date(subDate.get(q.requestId))) / 86400000)))
+      .sort((a, b) => a - b);
+    const impact = [
+      { label: 'Intro to meeting rate', value: answered ? `${Math.round((meetings / answered) * 100)}%` : '–', hint: `${meetings} meetings from ${answered} intros that got an answer` },
+      { label: 'Requests we can act on', value: `${covered} of ${matches.length}`, hint: 'Have at least one person cleared by every rule' },
+      { label: 'Days to first approved intro', value: days.length ? String(days[Math.floor(days.length / 2)]) : '–', hint: days.length ? `Median over ${days.length} approved intro${days.length === 1 ? '' : 's'}` : 'Shows once an intro is approved' }
+    ];
+    return { matches, status, companies, holds, demand, outcome, asks, impact };
   }, [state, asOf]);
 
   const { sorted, sort, toggle } = useSortable(data.matches, tableGetters, { key: 'id', dir: 'asc' });
@@ -208,7 +222,16 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
           />
         </ChartCard>
 
-        <ChartCard title="Intro outcomes so far" description="From the engagement history, including intros approved here.">
+        <ChartCard title="Intro outcomes and impact" description="From the engagement history, including intros approved here.">
+          <dl className="grid grid-cols-3 gap-3 pb-3 border-b">
+            {data.impact.map((m) => (
+              <div key={m.label} title={m.hint} className="min-w-0">
+                <dt className="text-[11px] text-muted-foreground leading-tight">{m.label}</dt>
+                <dd className="text-xl font-semibold tabular-nums mt-1">{m.value}</dd>
+                <dd className="text-[11px] text-muted-foreground leading-tight">{m.hint}</dd>
+              </div>
+            ))}
+          </dl>
           <BarList items={data.outcome.map((o) => ({ label: o.status, value: o.count, color: o.fill }))} ariaLabel="Intro outcomes" />
         </ChartCard>
       </div>

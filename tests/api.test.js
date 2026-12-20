@@ -133,3 +133,20 @@ describe('abuse limits', () => {
     expect(statuses[5]).toBe(429);
   });
 });
+
+describe('founder clarification loop', () => {
+  it('founder answers a "Needs clarification" request and it goes back to review', async () => {
+    await call(stateApi, { method: 'POST', cookie: partnerA, body: { action: 'updateRequest', requestId: 'R01', patch: { Status: 'Needs clarification' } } });
+    const r = await call(founderApi, { method: 'POST', cookie: founder, body: { action: 'addDetail', requestId: 'R01', text: 'Mid-size banks, CISO or Head of IAM, January.' } });
+    expect(r.status).toBe(200);
+    const st = await call(stateApi, { cookie: admin });
+    const req = st.data.state.portfolioRequests.find((x) => x['Request ID'] === 'R01');
+    expect(req.Status).toBe('In review');
+    expect(req.Details).toMatch(/Founder update .*Mid-size banks/);
+  });
+  it('founder cannot add detail to another company or to a request that does not need it', async () => {
+    await call(stateApi, { method: 'POST', cookie: partnerA, body: { action: 'updateRequest', requestId: 'R03', patch: { Status: 'Needs clarification' } } });
+    expect((await call(founderApi, { method: 'POST', cookie: founder, body: { action: 'addDetail', requestId: 'R03', text: 'Trying to edit someone else' } })).status).toBe(404);
+    expect((await call(founderApi, { method: 'POST', cookie: founder, body: { action: 'addDetail', requestId: 'R04', text: 'Not asked for anything' } })).status).toBe(409);
+  });
+});
