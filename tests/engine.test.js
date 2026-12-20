@@ -167,3 +167,25 @@ describe('over-broad AI topic holds', () => {
     expect(guardOverbroadTopics(ai, normalizeSignals({}, 'heuristic'))).toBe(ai);
   });
 });
+
+describe('comparing two dates', () => {
+  it('shows what changes between December and mid-February', async () => {
+    const { compareDates } = await import('../src/engine/compareDates.js');
+    const s = base();
+    const c = compareDates(s, '2026-12-20', '2027-02-15');
+    const ids = (list) => list.map((x) => x.executive['Executive ID']);
+    // February holds end on their own.
+    expect(ids(c.holdsEnding)).toEqual(expect.arrayContaining(['E03', 'E26']));
+    expect(c.totals.holds[1]).toBeLessThan(c.totals.holds[0]);
+    // E03 becomes available for the cloud request once the hold ends.
+    expect(c.newlyCleared.map((x) => `${x.request['Request ID']}:${x.executive['Executive ID']}`)).toContain('R12:E03');
+    // Time passing only adds overdue promises and stale intros.
+    expect(c.totals.overdue[1]).toBeGreaterThanOrEqual(c.totals.overdue[0]);
+    expect(c.totals.stale[1]).toBeGreaterThanOrEqual(c.totals.stale[0]);
+  });
+  it('the same date twice changes nothing', async () => {
+    const { compareDates } = await import('../src/engine/compareDates.js');
+    const c = compareDates(base(), '2026-12-20', '2026-12-20');
+    expect(c.newlyCleared.length + c.noLongerCleared.length + c.holdsEnding.length + c.becomeOverdue.length + c.becomeStale.length).toBe(0);
+  });
+});

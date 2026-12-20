@@ -36,6 +36,7 @@ export default function App() {
   const [theme, toggleTheme] = useTheme();
   const [user, setUser] = useState(undefined); // undefined = loading, null = signed out
   const [asOf, setAsOf] = useState(todayISO());
+  const [compareTo, setCompareTo] = useState(null); // optional To date for the Overview comparison
   const [internal, setInternal] = useState(null); // { state, signalStatus, storageMode, aiConfigured }
   const [founderView, setFounderView] = useState(null);
   const [error, setError] = useState('');
@@ -139,6 +140,8 @@ export default function App() {
       user={user}
       asOf={asOf}
       setAsOf={setAsOf}
+      compareTo={compareTo}
+      setCompareTo={isInternal ? (d) => { setCompareTo(d); if (d) setInternalTab('overview'); } : null}
       tokenStats={tokenStats}
       onSignOut={handleSignOut}
       onResetData={user.partner === 'Admin' ? async () => { await act('reset'); } : null}
@@ -204,7 +207,7 @@ export default function App() {
 
             <Suspense fallback={<Skeleton className="h-72 rounded-xl" />}>
             {internalTab === 'overview' && (
-              <Overview state={state} user={user} asOf={asOf} onGo={setInternalTab} onOpenRequest={openRequest} />
+              <Overview state={state} user={user} asOf={asOf} compareTo={compareTo} onGo={setInternalTab} onOpenRequest={openRequest} />
             )}
             {internalTab === 'triage' && (
               <InternalConsole
