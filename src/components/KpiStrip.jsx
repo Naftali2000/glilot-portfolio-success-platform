@@ -22,11 +22,11 @@ export default function KpiStrip({ state, user, asOf, onGo }) {
   }, [state, user, asOf]);
 
   const tiles = [
-    { label: 'Open requests', value: k.open, icon: Inbox, tab: 'triage', tone: 'text-slate-900' },
+    { label: 'Open requests', value: k.open, icon: Inbox, tab: 'triage', tone: 'text-foreground' },
     { label: 'Cleared matches', value: k.cleared, icon: ShieldCheck, tab: 'triage', tone: 'text-emerald-600' },
-    { label: user.partner === 'Admin' ? 'Awaiting approval' : 'Need your approval', value: k.approvals, icon: UserCheck, tab: 'obert', tone: k.approvals ? 'text-amber-600' : 'text-slate-900' },
-    { label: 'Overdue follow-ups', value: k.overdue, icon: AlarmClock, tab: 'insights', tone: k.overdue ? 'text-rose-600' : 'text-slate-900' },
-    { label: 'Intros to chase', value: k.chase, icon: Hourglass, tab: 'insights', tone: k.chase ? 'text-amber-600' : 'text-slate-900' }
+    { label: user.partner === 'Admin' ? 'Awaiting approval' : 'Need your approval', value: k.approvals, icon: UserCheck, tab: 'obert', tone: k.approvals ? 'text-amber-600' : 'text-foreground' },
+    { label: 'Overdue follow-ups', value: k.overdue, icon: AlarmClock, tab: 'insights', tone: k.overdue ? 'text-rose-600' : 'text-foreground' },
+    { label: 'Intros to chase', value: k.chase, icon: Hourglass, tab: 'insights', tone: k.chase ? 'text-amber-600' : 'text-foreground' }
   ];
 
   return (
@@ -37,14 +37,15 @@ export default function KpiStrip({ state, user, asOf, onGo }) {
           <button
             key={t.label}
             type="button"
+            data-slot="card"
             onClick={() => onGo(t.tab)}
-            className="group text-left bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-xs hover:border-slate-300 hover:shadow-sm transition"
+            className="group flex flex-col gap-1 rounded-xl border bg-card text-card-foreground shadow-sm py-3 px-4 text-left hover:border-input hover:shadow-md transition outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
-            <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
+            <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
               {t.label}
-              <Icon className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600" aria-hidden="true" />
+              <Icon className="w-3.5 h-3.5 text-slate-400 group-hover:text-muted-foreground" aria-hidden="true" />
             </div>
-            <div className={`mt-1 text-2xl font-semibold tabular-nums ${t.tone}`}>{t.value}</div>
+            <div className={`text-2xl font-semibold tabular-nums ${t.tone}`}>{t.value}</div>
           </button>
         );
       })}

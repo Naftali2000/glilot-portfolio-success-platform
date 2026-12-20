@@ -1,7 +1,7 @@
 // Smoke test: every screen renders with real data (catches runtime errors in JSX).
 import { describe, it, expect } from 'vitest';
 import React from 'react';
-import { renderToString } from 'react-dom/server';
+import { renderToString as renderHtml } from 'react-dom/server';
 import seed from '../server/seed.js';
 import { makeContext, projectFounderView } from '../src/engine/matchingEngine.js';
 import InternalConsole from '../src/components/InternalConsole.jsx';
@@ -11,6 +11,9 @@ import NetworkInsights from '../src/components/NetworkInsights.jsx';
 import ArchitectureTab from '../src/components/ArchitectureTab.jsx';
 import FounderPortal from '../src/components/FounderPortal.jsx';
 import TopNav from '../src/components/TopNav.jsx';
+import { TooltipProvider } from '../src/components/ui/tooltip';
+
+const renderToString = (el) => renderHtml(<TooltipProvider>{el}</TooltipProvider>);
 
 const state = { ...JSON.parse(JSON.stringify(seed)), obertQueue: [
   { id: 'OB-1', idempotencyKey: 'obert_P01_E01_R01', status: 'Awaiting approval', requestId: 'R01', portfolioId: 'P01', portfolioName: 'AccessPilot', executiveId: 'E01', executiveName: 'Michael Reed', executiveRole: 'CISO', executiveCompany: 'Northbridge Bank', relationshipOwner: 'Partner A', subject: 's', body: 'b', webhookPayload: {}, updatedAt: '2026-12-20T00:00:00Z' },

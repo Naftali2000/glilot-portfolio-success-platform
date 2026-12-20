@@ -1,5 +1,7 @@
 import React from 'react';
 import ThemeToggle from './ThemeToggle';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { ShieldCheck, Building2, Cpu, RotateCcw, Sparkles, LogOut, CalendarDays } from 'lucide-react';
 
 export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, tokenStats, onSignOut, onResetData, dataSourceLabel, storageMode, aiConfigured }) {
@@ -64,25 +66,21 @@ export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, toke
             </div>
           )}
 
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} className="bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300 hover:text-white" />
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} className="bg-slate-800/90 hover:bg-slate-700 border-slate-700 text-slate-200 hover:text-white" />
 
           {onResetData && (
-            <button
-              type="button"
-              onClick={onResetData}
-              title="Reset all demo edits, requests and the Obert queue to the original Excel data"
-              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button type="button" variant="outline" size="icon-sm" onClick={onResetData} aria-label="Reset demo data" className="bg-slate-800/90 hover:bg-slate-700 border-slate-700 text-slate-200 hover:text-white">
+                  <RotateCcw />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Reset all demo edits, requests and the outreach queue to the original spreadsheet</TooltipContent>
+            </Tooltip>
           )}
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200"
-          >
-            <LogOut className="w-3.5 h-3.5" /> Switch account
-          </button>
+          <Button type="button" variant="outline" size="sm" onClick={onSignOut} className="bg-slate-800/90 hover:bg-slate-700 border-slate-700 text-slate-200 hover:text-white">
+            <LogOut /> Switch account
+          </Button>
         </div>
       </div>
     </header>

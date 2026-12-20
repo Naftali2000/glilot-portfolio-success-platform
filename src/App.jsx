@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { LayoutDashboard, Send, Database, Sparkles, Layers } from 'lucide-react';
+import { LayoutDashboard, Send, Database, Sparkles, Layers, AlertCircle, Loader2 } from 'lucide-react';
 import { api } from './api';
+import { toast } from 'sonner';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Toaster } from '@/components/ui/sonner';
 import { useTheme } from './theme';
 import { todayISO } from './engine/matchingEngine';
 import TopNav from './components/TopNav';
@@ -12,6 +18,17 @@ import ObertTracker from './components/ObertTracker';
 import DataLab from './components/DataLab';
 import NetworkInsights from './components/NetworkInsights';
 import ArchitectureTab from './components/ArchitectureTab';
+
+const ACTION_TOASTS = {
+  submitOutreach: (out) => (out?.item?.status === 'Awaiting approval' ? `Sent to ${out.item.relationshipOwner} for approval` : 'Intro approved and queued for Obert'),
+  approve: () => 'Intro approved and queued for Obert',
+  reject: () => 'Intro rejected',
+  obertStatus: (_o, p) => `Marked as ${p.status}`,
+  addNote: () => 'Note added. Matches and holds recalculated.',
+  updateRequest: () => 'Request updated',
+  replaceDataset: () => 'Spreadsheet loaded',
+  reset: () => 'Demo data reset'
+};
 
 export default function App() {
   const [theme, toggleTheme] = useTheme();
@@ -66,6 +83,8 @@ export default function App() {
     async (action, payload) => {
       const out = await api.internalAction(action, { asOf, ...payload });
       await refresh();
+      const msg = ACTION_TOASTS[action]?.(out, payload);
+      if (msg) toast.success(msg);
       return out;
     },
     [asOf, refresh]
@@ -102,7 +121,7 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-muted/50">
       <TopNav
         theme={theme}
         onToggleTheme={toggleTheme}
@@ -119,23 +138,31 @@ export default function App() {
 
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-5">
         {readingNotes && (
-          <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-lg px-4 py-2">
-            AI is reading {status?.pending} meeting notes in the background. Results use the rule-based reader until it finishes.
-          </div>
+          <Alert>
+            <Loader2 className="animate-spin" />
+            <AlertDescription>
+              AI is reading {status?.pending} meeting notes in the background. Results use the rule-based reader until it finishes.
+            </AlertDescription>
+          </Alert>
         )}
         {!error && ((user.role === 'founder' && !founderView) || (user.role === 'internal' && !state)) && (
-          <div aria-busy="true" aria-label="Loading portfolio data" className="space-y-4 animate-pulse">
+          <div aria-busy="true" aria-label="Loading portfolio data" className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              {[0, 1, 2, 3, 4].map((i) => <div key={i} className="h-[74px] rounded-xl bg-slate-200/70" />)}
+              {[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[74px] rounded-xl" />)}
             </div>
-            <div className="h-11 rounded-xl bg-slate-200/70" />
+            <Skeleton className="h-10 rounded-xl" />
             <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-5">
-              <div className="h-96 rounded-xl bg-slate-200/70" />
-              <div className="h-96 rounded-xl bg-slate-200/70" />
+              <Skeleton className="h-96 rounded-xl" />
+              <Skeleton className="h-96 rounded-xl" />
             </div>
           </div>
         )}
-        {error && <div className="bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-lg px-4 py-2">{error}</div>}
+        {error && (
+          <Alert variant="destructive">
+            <AlertCircle />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
 
         {user.role === 'founder' ? (
           founderView && (
@@ -155,34 +182,26 @@ export default function App() {
             <>
               <h1 className="sr-only">Value Creation console</h1>
               <KpiStrip state={state} user={user} asOf={asOf} onGo={setInternalTab} />
-              <nav role="tablist" aria-label="Console sections" className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
-                {INTERNAL_TABS.map((t) => {
-                  const Icon = t.icon;
-                  const active = internalTab === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setInternalTab(t.id)}
-                      className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
-                        active ? 'bg-glilot-navy text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                      }`}
-                    >
-                      <Icon className={`w-3.5 h-3.5 ${active ? 'text-emerald-400' : 'text-slate-400'}`} />
-                      {t.label}
-                      {t.count !== undefined && (
-                        <span className={`ml-0.5 min-w-5 px-1.5 py-px rounded-full text-[10px] tabular-nums ${active ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600'}`}>
-                          {t.count}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
+              <Tabs value={internalTab} onValueChange={setInternalTab}>
+                <TabsList variant="line" aria-label="Console sections" className="w-full justify-start overflow-x-auto border-b border-border rounded-none h-11 gap-1">
+                  {INTERNAL_TABS.map((t) => {
+                    const Icon = t.icon;
+                    return (
+                      <TabsTrigger key={t.id} value={t.id} className="flex-none px-3">
+                        <Icon />
+                        {t.label}
+                        {t.count !== undefined && (
+                          <Badge variant="secondary" className="h-5 min-w-5 px-1.5 tabular-nums">
+                            {t.count}
+                          </Badge>
+                        )}
+                      </TabsTrigger>
+                    );
+                  })}
+                </TabsList>
+              </Tabs>
 
-              <p className="text-sm text-slate-600 -mt-1 px-1">{INTERNAL_TABS.find((t) => t.id === internalTab)?.purpose}</p>
+              <p className="text-sm text-muted-foreground -mt-1 px-1">{INTERNAL_TABS.find((t) => t.id === internalTab)?.purpose}</p>
 
               {internalTab === 'triage' && (
                 <InternalConsole
@@ -225,7 +244,9 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-3 px-6 text-center text-[11px] text-slate-400">
+      <Toaster theme={theme} position="bottom-right" richColors closeButton />
+
+      <footer className="border-t border-border bg-card py-3 px-6 text-center text-[11px] text-slate-400">
         Glilot+ Portfolio Success Platform prototype · React, Vite, Tailwind, Vercel functions, Upstash Redis, Gemini API · Simulated Obert export (no real outreach is sent)
       </footer>
     </div>

@@ -35,7 +35,7 @@ export default function NetworkInsights({ state, asOf }) {
 
       {/* Overdue & December Catch-Ups */}
       <div className="grid md:grid-cols-2 gap-5">
-        <div className="bg-white rounded-xl border border-amber-200 shadow-xs p-5 space-y-3">
+        <div className="bg-card rounded-xl border border-amber-200 shadow-xs p-5 space-y-3">
           <h3 className="text-sm font-bold text-amber-900 flex items-center gap-1.5">
             <Clock className="w-4 h-4 text-amber-600" />
             Overdue follow-ups we promised ({insights.overdueFollowups.length})
@@ -43,18 +43,18 @@ export default function NetworkInsights({ state, asOf }) {
           <div className="space-y-2.5">
             {insights.overdueFollowups.map((item) => (
               <div key={item.executive['Executive ID']} className="bg-amber-50/70 border border-amber-200 rounded-lg p-3 text-xs space-y-1">
-                <div className="flex items-center justify-between font-bold text-slate-900">
+                <div className="flex items-center justify-between font-bold text-foreground">
                   <span>{item.executive.Name} ({item.executive['Executive ID']})</span>
                   <span className="text-[11px] text-amber-800">{item.executive['Relationship Owner']} · due {item.followUpBy.slice(0, 7)} ({item.sourceNote})</span>
                 </div>
-                <div className="text-slate-600">{item.executive.Role}, {item.executive.Company}</div>
-                <div className="text-slate-800 italic">&ldquo;{item.latestNote.Notes}&rdquo; ({item.latestNote['Note ID']})</div>
+                <div className="text-muted-foreground">{item.executive.Role}, {item.executive.Company}</div>
+                <div className="text-foreground/90 italic">&ldquo;{item.latestNote.Notes}&rdquo; ({item.latestNote['Note ID']})</div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-sky-200 shadow-xs p-5 space-y-3">
+        <div className="bg-card rounded-xl border border-sky-200 shadow-xs p-5 space-y-3">
           <h3 className="text-sm font-bold text-sky-900 flex items-center gap-1.5">
             <Calendar className="w-4 h-4 text-sky-600" />
             Follow-ups due this month ({insights.decemberCatchups.length})
@@ -62,12 +62,12 @@ export default function NetworkInsights({ state, asOf }) {
           <div className="space-y-2.5">
             {insights.decemberCatchups.map((item) => (
               <div key={item.executive['Executive ID']} className="bg-sky-50/60 border border-sky-200 rounded-lg p-3 text-xs space-y-1">
-                <div className="flex items-center justify-between font-bold text-slate-900">
+                <div className="flex items-center justify-between font-bold text-foreground">
                   <span>{item.executive.Name} ({item.executive['Executive ID']})</span>
                   <span className="text-[11px] text-sky-800">{item.executive['Relationship Owner']} · {item.executive.Tier}</span>
                 </div>
-                <div className="text-slate-600">{item.executive.Role}, {item.executive.Company}</div>
-                <div className="text-slate-800 italic">&ldquo;{item.latestNote.Notes}&rdquo; ({item.latestNote['Note ID']})</div>
+                <div className="text-muted-foreground">{item.executive.Role}, {item.executive.Company}</div>
+                <div className="text-foreground/90 italic">&ldquo;{item.latestNote.Notes}&rdquo; ({item.latestNote['Note ID']})</div>
               </div>
             ))}
           </div>
@@ -75,19 +75,19 @@ export default function NetworkInsights({ state, asOf }) {
       </div>
 
       {/* Stale pending intros: chase, don't re-introduce */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 space-y-3">
-        <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-          <Clock className="w-4 h-4 text-slate-600" />
+      <div className="bg-card rounded-xl border border-border shadow-xs p-5 space-y-3">
+        <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
+          <Clock className="w-4 h-4 text-muted-foreground" />
           Pending intros to chase ({insights.staleIntros.length})
         </h3>
-        <p className="text-xs text-slate-500">No answer for more than 30 days. These stay blocked for new intros; the owner should nudge instead.</p>
+        <p className="text-xs text-muted-foreground">No answer for more than 30 days. These stay blocked for new intros; the owner should nudge instead.</p>
         <div className="grid md:grid-cols-2 gap-3">
           {insights.staleIntros.map((item) => (
-            <div key={item.engagement['Engagement ID']} className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs space-y-1">
-              <div className="font-bold text-slate-900">
+            <div key={item.engagement['Engagement ID']} className="bg-muted/50 border border-border rounded-lg p-3 text-xs space-y-1">
+              <div className="font-bold text-foreground">
                 {item.executive.Name} → {item.company?.Name} ({item.engagement['Engagement ID']})
               </div>
-              <div className="text-slate-700">
+              <div className="text-foreground/80">
                 Pending {item.age} days · owner {item.executive['Relationship Owner']} · {item.engagement.Notes}
               </div>
             </div>
@@ -96,15 +96,15 @@ export default function NetworkInsights({ state, asOf }) {
       </div>
 
       {/* Active DNC / Hold Protection List */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 space-y-3">
-        <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+      <div className="bg-card rounded-xl border border-border shadow-xs p-5 space-y-3">
+        <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
           <ShieldOff className="w-4 h-4 text-rose-600" />
           Do-not-contact and active holds ({insights.dncHolds.length})
         </h3>
         <div className="grid md:grid-cols-2 gap-3">
           {insights.dncHolds.map((item) => (
             <div key={item.executive['Executive ID']} className="bg-rose-50/50 border border-rose-200 rounded-lg p-3 text-xs space-y-1">
-              <div className="font-bold text-slate-900">
+              <div className="font-bold text-foreground">
                 {item.executive.Name} ({item.executive['Executive ID']}) — {item.executive.Company}
               </div>
               <div className="text-rose-800 font-semibold">

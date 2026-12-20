@@ -1,4 +1,9 @@
 import ThemeToggle from './ThemeToggle';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import React, { useEffect, useState } from 'react';
 import { Sparkles, Briefcase, Building2, LogIn } from 'lucide-react';
 import { api } from '../api';
@@ -10,6 +15,7 @@ export default function Login({ onSignedIn, theme, onToggleTheme }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     api.session().then((d) => {
@@ -35,68 +41,80 @@ export default function Login({ onSignedIn, theme, onToggleTheme }) {
   const founders = accounts.filter((a) => a.role === 'founder');
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-      <div className="w-full max-w-3xl space-y-5">
+    <div className="min-h-screen bg-background flex items-center justify-center p-6">
+      <div className="w-full max-w-3xl space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-linear-to-br from-emerald-500 to-teal-700 flex items-center justify-center">
-            <Sparkles className="w-5 h-5 text-white" />
+          <div className="size-10 rounded-lg bg-linear-to-br from-emerald-500 to-teal-700 flex items-center justify-center">
+            <Sparkles className="size-5 text-white" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Glilot+ Portfolio Success</h1>
-            <p className="text-xs text-slate-500">Prototype. Fictional data. No real outreach is sent.</p>
+            <h1 className="text-xl font-semibold tracking-tight">Glilot+ Portfolio Success</h1>
+            <p className="text-sm text-muted-foreground">Choose who you want to try it as.</p>
           </div>
-          {onToggleTheme && (
-            <ThemeToggle theme={theme} onToggle={onToggleTheme} className="ml-auto bg-white border-slate-200 text-slate-600 hover:bg-slate-50" />
-          )}
+          {onToggleTheme && <ThemeToggle theme={theme} onToggle={onToggleTheme} className="ml-auto" />}
         </div>
 
-        <form onSubmit={signIn} className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
-          <label className="text-xs font-semibold text-slate-600">
-            Email
-            <input value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="partner.a@glilot.demo" />
-          </label>
-          <label className="text-xs font-semibold text-slate-600">
-            Password
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-          </label>
-          <button type="submit" disabled={busy} className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-glilot-navy text-white text-sm font-semibold">
-            <LogIn className="w-4 h-4" /> Sign in
-          </button>
-        </form>
-        {error && <p className="text-sm text-rose-700">{error}</p>}
+        <div className="grid md:grid-cols-2 gap-4">
+          <Card className="gap-3">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-1.5"><Briefcase className="size-4 text-emerald-600" aria-hidden="true" /> Glilot team</CardTitle>
+              <CardDescription>Triage founder requests, approve intros and track follow-ups.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-1.5">
+              {internal.map((a) => (
+                <Button key={a.email} type="button" variant="outline" disabled={busy} onClick={(e) => signIn(e, a.email)} className="justify-between">
+                  <span className="font-medium">{a.name}</span>
+                  <span className="text-xs text-muted-foreground font-normal">{a.partner === 'Admin' ? 'Sees everything' : 'Own relationships'}</span>
+                </Button>
+              ))}
+            </CardContent>
+          </Card>
+          <Card className="gap-3">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-1.5"><Building2 className="size-4 text-sky-600" aria-hidden="true" /> Portfolio founder</CardTitle>
+              <CardDescription>Ask Glilot for help and follow your requests.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-1.5">
+              {founders.map((a) => (
+                <Button key={a.email} type="button" variant="outline" disabled={busy} onClick={(e) => signIn(e, a.email)} className="justify-start">
+                  {a.company}
+                </Button>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
 
-        {hint && (
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-              <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-800 mb-2">
-                <Briefcase className="w-4 h-4 text-emerald-600" /> Glilot team
-              </div>
-              <div className="space-y-1.5">
-                {internal.map((a) => (
-                  <button key={a.email} type="button" disabled={busy} onClick={(e) => signIn(e, a.email)} className="w-full text-left px-3 py-2 rounded-lg border border-slate-200 hover:bg-emerald-50 text-xs">
-                    <span className="font-semibold text-slate-800">{a.name}</span> <span className="text-slate-500">{a.email}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-              <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-800 mb-2">
-                <Building2 className="w-4 h-4 text-sky-600" /> Portfolio founders
-              </div>
-              <div className="grid grid-cols-2 gap-1.5">
-                {founders.map((a) => (
-                  <button key={a.email} type="button" disabled={busy} onClick={(e) => signIn(e, a.email)} className="text-left px-3 py-2 rounded-lg border border-slate-200 hover:bg-sky-50 text-xs font-medium text-slate-800">
-                    {a.company}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
-        {hint && (
-          <p className="text-xs text-slate-500">
-            Demo password for every account: <code className="bg-slate-100 px-1.5 py-0.5 rounded-sm">{hint}</code>. The buttons above sign in with it. Each account only receives the data its role is allowed to see; the server checks every request.
-          </p>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+          <span>Demo data only. No real emails are sent.</span>
+          <Button type="button" variant="link" size="sm" className="px-0" onClick={() => setShowForm((v) => !v)} aria-expanded={showForm}>
+            {showForm ? 'Hide email sign-in' : 'Sign in with email'}
+          </Button>
+        </div>
+
+        {showForm && (
+          <Card>
+            <CardContent>
+              <form onSubmit={signIn} className="grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
+                <div className="grid gap-1.5">
+                  <Label htmlFor="login-email">Email</Label>
+                  <Input id="login-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="partner.a@glilot.demo" />
+                </div>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="login-password">Password</Label>
+                  <Input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={hint ? `Demo password: ${hint}` : ''} />
+                </div>
+                <Button type="submit" disabled={busy}>
+                  <LogIn /> {busy ? 'Signing in…' : 'Sign in'}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
         )}
       </div>
     </div>

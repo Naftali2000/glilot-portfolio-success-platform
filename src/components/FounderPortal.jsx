@@ -145,7 +145,7 @@ export default function FounderPortal({
             <button
               type="button"
               onClick={() => openWizard()}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs shadow-sm transition"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-foreground font-semibold text-xs shadow-sm transition"
             >
               <PlusCircle className="w-4 h-4" aria-hidden="true" />
               Ask for help
@@ -196,7 +196,7 @@ export default function FounderPortal({
 
       {/* What we offer */}
       <section aria-labelledby="offers" className="space-y-3">
-        <h2 id="offers" className="text-base font-bold text-slate-900">What we can help with</h2>
+        <h2 id="offers" className="text-base font-bold text-foreground">What we can help with</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {OFFERS.map((o) => {
             const Icon = o.icon;
@@ -205,13 +205,13 @@ export default function FounderPortal({
                 key={o.type}
                 type="button"
                 onClick={() => openWizard(o.type)}
-                className="group text-left bg-white border border-slate-200 rounded-xl p-4 shadow-xs hover:border-emerald-300 hover:shadow-sm transition space-y-1.5"
+                className="group text-left bg-card border border-border rounded-xl p-4 shadow-xs hover:border-emerald-300 hover:shadow-sm transition space-y-1.5"
               >
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                   <Icon className="w-4 h-4 text-emerald-600" aria-hidden="true" />
                   {o.type}
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">{o.blurb}</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">{o.blurb}</p>
                 <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-700 group-hover:underline">
                   Ask for this <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </span>
@@ -219,10 +219,10 @@ export default function FounderPortal({
             );
           })}
         </div>
-        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           {['You ask', 'We find people who fit', 'We ask them first', 'You meet the ones who say yes'].map((step, i, all) => (
             <li key={step} className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-700 font-semibold flex items-center justify-center tabular-nums">{i + 1}</span>
+              <span className="w-5 h-5 rounded-full bg-muted text-foreground/80 font-semibold flex items-center justify-center tabular-nums">{i + 1}</span>
               {step}
               {i < all.length - 1 && <ChevronRight className="w-3.5 h-3.5 text-slate-300" aria-hidden="true" />}
             </li>
@@ -232,18 +232,18 @@ export default function FounderPortal({
 
       {/* New Request Wizard */}
       {showWizard && (
-        <form id="new-request" onSubmit={handleSubmit} className="scroll-mt-20 bg-white rounded-2xl border-2 border-sky-200 shadow-xs p-6 space-y-4">
+        <form id="new-request" onSubmit={handleSubmit} className="scroll-mt-20 bg-card rounded-2xl border-2 border-sky-200 shadow-xs p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Ask Glilot for help</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-lg font-bold text-foreground">Ask Glilot for help</h2>
+              <p className="text-xs text-muted-foreground">
                 Your request goes straight to the Glilot team, who match it against our executive network.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowWizard(false)}
-              className="text-xs text-slate-500 hover:text-slate-700"
+              className="text-xs text-muted-foreground hover:text-foreground/80"
             >
               Cancel
             </button>
@@ -251,11 +251,11 @@ export default function FounderPortal({
 
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Request Type</label>
+              <label className="block text-xs font-semibold text-foreground/80 mb-1">Request Type</label>
               <select
                 value={reqType}
                 onChange={(e) => setReqType(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-hidden"
+                className="w-full rounded-lg border border-input px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-hidden"
               >
                 {REQUEST_TYPES.map((t) => (
                   <option key={t} value={t}>{t}</option>
@@ -263,11 +263,11 @@ export default function FounderPortal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Desired Timing</label>
+              <label className="block text-xs font-semibold text-foreground/80 mb-1">Desired Timing</label>
               <select
                 value={desiredTiming}
                 onChange={(e) => setDesiredTiming(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-hidden"
+                className="w-full rounded-lg border border-input px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-hidden"
               >
                 {TIMING_OPTIONS.map((t) => (
                   <option key={t} value={t}>{t}</option>
@@ -277,7 +277,7 @@ export default function FounderPortal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground/80 mb-1">
               Who do you want to meet, and why?
             </label>
             <textarea
@@ -286,31 +286,31 @@ export default function FounderPortal({
               value={details}
               onChange={(e) => setDetails(e.target.value)}
               placeholder={`e.g., Find 2 enterprise ${company['Target Buyer'].split(',')[0]}s struggling with ${company['Product And Use Case'].slice(0, 70)}...`}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-hidden"
+              className="w-full rounded-lg border border-input px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-hidden"
             />
           </div>
 
           {/* AI Intake Sharpener */}
           {aiReview && (
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+            <div className="bg-muted/50 border border-border rounded-xl p-4 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-emerald-600" />
-                  <span className="text-xs font-bold text-slate-800">
+                  <span className="text-xs font-bold text-foreground/90">
                     AI Intake Quality Check: {aiReview.clarityScore}/100 ({aiReview.verdict})
                   </span>
                 </div>
-                <span className="text-[11px] text-slate-500">{aiReview.source}</span>
+                <span className="text-[11px] text-muted-foreground">{aiReview.source}</span>
               </div>
-              <ul className="text-xs text-slate-700 space-y-1 list-disc list-inside">
+              <ul className="text-xs text-foreground/80 space-y-1 list-disc list-inside">
                 {aiReview.suggestions?.map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}
               </ul>
               {aiReview.improvedDraft && aiReview.improvedDraft !== details && (
-                <div className="bg-white border border-emerald-200 rounded-lg p-3 text-xs space-y-2">
+                <div className="bg-card border border-emerald-200 rounded-lg p-3 text-xs space-y-2">
                   <div className="font-semibold text-emerald-800">Suggested Sharper Brief:</div>
-                  <p className="text-slate-700">{aiReview.improvedDraft}</p>
+                  <p className="text-foreground/80">{aiReview.improvedDraft}</p>
                   <button
                     type="button"
                     onClick={() => setDetails(aiReview.improvedDraft)}
@@ -328,7 +328,7 @@ export default function FounderPortal({
               type="button"
               disabled={!details.trim() || reviewLoading}
               onClick={handleRunIntakeReview}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-input bg-muted/50 hover:bg-muted text-xs font-semibold text-foreground/80 disabled:opacity-50"
             >
               <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
               {reviewLoading ? 'Checking…' : 'Check my request with AI'}
@@ -349,18 +349,18 @@ export default function FounderPortal({
       <section aria-labelledby="your-requests" className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="your-requests" className="text-base font-bold text-slate-900">Your requests</h2>
-            <p className="text-xs text-slate-500">Where each request stands. Names appear once an executive agrees to meet.</p>
+            <h2 id="your-requests" className="text-base font-bold text-foreground">Your requests</h2>
+            <p className="text-xs text-muted-foreground">Where each request stands. Names appear once an executive agrees to meet.</p>
           </div>
           <dl className="flex items-center gap-4 text-xs">
             {[
-              ['Open', requests.length, 'text-slate-900'],
+              ['Open', requests.length, 'text-foreground'],
               ['People found', totalVetted, 'text-emerald-700'],
               ['Waiting for a yes', totalPending, 'text-amber-600'],
               ['Meetings', totalMeetings, 'text-sky-700']
             ].map(([label, value, tone]) => (
               <div key={label} className="text-right">
-                <dt className="text-slate-500">{label}</dt>
+                <dt className="text-muted-foreground">{label}</dt>
                 <dd className={`text-lg font-bold tabular-nums ${tone}`}>{value}</dd>
               </div>
             ))}
@@ -368,39 +368,39 @@ export default function FounderPortal({
         </div>
 
         {requests.length === 0 ? (
-          <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+          <div className="bg-card rounded-xl border border-border p-8 text-center text-sm text-muted-foreground">
             No requests yet. Pick one of the options above to ask for help.
           </div>
         ) : (
           requests.map((req) => {
             const step = progressStep(req);
             return (
-              <article key={req.requestId} className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 space-y-4">
+              <article key={req.requestId} className="bg-card rounded-xl border border-border shadow-xs p-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1 max-w-3xl">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">{req.requestType}</span>
-                      <span className="text-slate-500">{req.desiredTiming === 'Flexible' ? 'Timing flexible' : `Wanted by ${req.desiredTiming}`}</span>
+                      <span className="text-muted-foreground">{req.desiredTiming === 'Flexible' ? 'Timing flexible' : `Wanted by ${req.desiredTiming}`}</span>
                       <span className="text-slate-400">· Sent {req.submittedDate} · {req.requestId}</span>
                     </div>
-                    <h3 className="text-sm font-semibold text-slate-900">{req.details}</h3>
+                    <h3 className="text-sm font-semibold text-foreground">{req.details}</h3>
                   </div>
-                  <div className="text-[11px] text-slate-500">{req.assignedLead}</div>
+                  <div className="text-[11px] text-muted-foreground">{req.assignedLead}</div>
                 </div>
 
                 {/* Progress */}
                 <ol className="grid grid-cols-4 gap-1.5" aria-label="Progress">
                   {STEPS.map((label, i) => (
                     <li key={label} className="space-y-1">
-                      <div className={`h-1.5 rounded-full ${i <= step ? 'bg-emerald-500' : 'bg-slate-200'}`} />
-                      <div className={`text-[11px] ${i === step ? 'font-semibold text-slate-900' : i < step ? 'text-slate-600' : 'text-slate-400'}`}>
+                      <div className={`h-1.5 rounded-full ${i <= step ? 'bg-emerald-500' : 'bg-muted'}`} />
+                      <div className={`text-[11px] ${i === step ? 'font-semibold text-foreground' : i < step ? 'text-muted-foreground' : 'text-slate-400'}`}>
                         {label}
                       </div>
                     </li>
                   ))}
                 </ol>
 
-                <p className="text-sm text-slate-700">{statusSentence(req)}</p>
+                <p className="text-sm text-foreground/80">{statusSentence(req)}</p>
 
                 {req.glilotStatus === 'Needs clarification' && (
                   <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900 flex items-start gap-2">
@@ -412,19 +412,19 @@ export default function FounderPortal({
                 )}
 
                 {(req.anonymizedCandidates.length > 0 || req.confirmedIntros.length > 0) && (
-                  <div className="grid md:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+                  <div className="grid md:grid-cols-2 gap-4 pt-3 border-t border-border/60">
                     {req.anonymizedCandidates.length > 0 && (
                       <div>
-                        <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 mb-2">
+                        <div className="text-xs font-semibold text-foreground/80 flex items-center gap-1.5 mb-2">
                           <Users className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
                           Who we found (names hidden until they agree)
                         </div>
                         <ul className="space-y-1.5">
                           {req.anonymizedCandidates.map((c, idx) => (
-                            <li key={idx} className="flex items-center justify-between text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                            <li key={idx} className="flex items-center justify-between text-xs bg-muted/50 border border-border rounded-lg px-3 py-2">
                               <span>
-                                <span className="font-semibold text-slate-800">{c.roleCategory}</span>
-                                {c.tier === 'VIP' && <span className="text-slate-500"> · senior network</span>}
+                                <span className="font-semibold text-foreground/90">{c.roleCategory}</span>
+                                {c.tier === 'VIP' && <span className="text-muted-foreground"> · senior network</span>}
                               </span>
                               <span className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-emerald-100 text-emerald-800">{c.matchBand}</span>
                             </li>
@@ -434,7 +434,7 @@ export default function FounderPortal({
                     )}
                     {req.confirmedIntros.length > 0 && (
                       <div>
-                        <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 mb-2">
+                        <div className="text-xs font-semibold text-foreground/80 flex items-center gap-1.5 mb-2">
                           <CheckCircle2 className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
                           Your meetings
                         </div>

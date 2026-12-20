@@ -72,14 +72,14 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
 
   return (
     <div className="space-y-5">
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+      <div className="bg-card rounded-xl border border-border p-5 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
               <Database className="w-4 h-4 text-emerald-600" />
               Live Data Lab — Test Reactivity &amp; Excel Ingestion
             </h2>
-            <p className="text-xs text-slate-500 mt-1 max-w-3xl">
+            <p className="text-xs text-muted-foreground mt-1 max-w-3xl">
               Add a meeting note or upload a modified copy of <code>Glilot Assignment Data .xlsx</code>. Each new or edited note is read once
               into structured signals (contact status, hold dates, topics, budget, incumbents); the guardrails only read those signals, so any wording works.
               Saved on the server and shared by all demo accounts.
@@ -89,7 +89,7 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
             <button
               type="button"
               onClick={() => exportStateToWorkbook(state)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-input bg-card hover:bg-muted/50 text-xs font-semibold text-foreground/80"
             >
               <Download className="w-3.5 h-3.5" />
               Export Current .xlsx
@@ -102,7 +102,7 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
           </div>
         </div>
 
-        <div className="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+        <div className="mt-3 text-[11px] text-muted-foreground bg-muted/50 border border-border rounded-lg px-3 py-2">
           {aiConfigured
             ? `Note reader: AI. ${signalStatus ? `${signalStatus.ai} of ${signalStatus.total} notes read by AI${signalStatus.pending ? `, ${signalStatus.pending} using the rule-based fallback for now` : ''}.` : ''}${signalStatus?.error ? ` Last AI error: ${signalStatus.error}` : ''}`
             : 'Note reader: rule-based fallback (no AI key configured). Add GEMINI_API_KEY on the server to switch to AI reading.'}
@@ -131,16 +131,16 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
       <div className="grid lg:grid-cols-12 gap-5">
         <form
           onSubmit={handleAddNote}
-          className="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-xs p-5 space-y-4"
+          className="lg:col-span-6 bg-card rounded-xl border border-border shadow-xs p-5 space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900">Simulate New Affinity Meeting Note</h3>
-            <span className="text-[11px] text-slate-500">Live Engine Test</span>
+            <h3 className="text-sm font-bold text-foreground">Simulate New Affinity Meeting Note</h3>
+            <span className="text-[11px] text-muted-foreground">Live Engine Test</span>
           </div>
 
           {/* 1-click Reviewer Test Presets */}
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
-            <div className="text-[11px] font-semibold text-slate-700 flex items-center gap-1">
+          <div className="bg-muted/50 border border-border rounded-lg p-3 space-y-2">
+            <div className="text-[11px] font-semibold text-foreground/80 flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
               1-Click Reactivity Tests for Reviewers:
             </div>
@@ -148,14 +148,14 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
               <button
                 type="button"
                 onClick={() => applyQuickDemoScenario('unblock_e07')}
-                className="text-[11px] px-2.5 py-1 rounded-sm bg-white border border-slate-300 hover:border-emerald-500 text-slate-700 font-medium"
+                className="text-[11px] px-2.5 py-1 rounded-sm bg-card border border-input hover:border-emerald-500 text-foreground/80 font-medium"
               >
                 E07 reaches back out (unblocks CloudSentinel)
               </button>
               <button
                 type="button"
                 onClick={() => applyQuickDemoScenario('block_e01')}
-                className="text-[11px] px-2.5 py-1 rounded-sm bg-white border border-slate-300 hover:border-rose-500 text-slate-700 font-medium"
+                className="text-[11px] px-2.5 py-1 rounded-sm bg-card border border-input hover:border-rose-500 text-foreground/80 font-medium"
               >
                 E01 asks for no contact, in new wording (blocks AccessPilot)
               </button>
@@ -164,11 +164,11 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Executive</label>
+              <label className="block text-xs font-semibold text-foreground/80 mb-1">Executive</label>
               <select
                 value={selectedExecId}
                 onChange={(e) => setSelectedExecId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                className="w-full rounded-lg border border-input px-2.5 py-1.5 text-xs"
               >
                 {state.executives.map((ex) => (
                   <option key={ex['Executive ID']} value={ex['Executive ID']}>
@@ -178,25 +178,25 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Note Date</label>
+              <label className="block text-xs font-semibold text-foreground/80 mb-1">Note Date</label>
               <input
                 type="date"
                 value={noteDate}
                 onChange={(e) => setNoteDate(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                className="w-full rounded-lg border border-input px-2.5 py-1.5 text-xs"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">New Meeting Note</label>
+            <label className="block text-xs font-semibold text-foreground/80 mb-1">New Meeting Note</label>
             <textarea
               rows={4}
               required
               value={noteText}
               onChange={(e) => setNoteText(e.target.value)}
               placeholder="Enter a realistic meeting update (e.g., new pain point, budget approval, incumbent renewal, or DNC request)..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+              className="w-full rounded-lg border border-input px-3 py-2 text-xs"
             />
           </div>
 
@@ -223,8 +223,8 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
         </form>
 
         {/* Current Timeline Preview */}
-        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-xs p-5 space-y-3">
-          <h3 className="text-sm font-bold text-slate-900">
+        <div className="lg:col-span-6 bg-card rounded-xl border border-border shadow-xs p-5 space-y-3">
+          <h3 className="text-sm font-bold text-foreground">
             Current Notes for {selectedExec?.Name} ({selectedExec?.Role}, {selectedExec?.Company})
           </h3>
           <div className="space-y-2.5">
@@ -234,16 +234,16 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
                 className={`rounded-lg p-3 text-xs border ${
                   idx === execNotes.length - 1
                     ? 'bg-emerald-50/50 border-emerald-200'
-                    : 'bg-slate-50 border-slate-200'
+                    : 'bg-muted/50 border-border'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="font-mono font-bold text-slate-700">{n['Note ID']}</span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="font-mono font-bold text-foreground/80">{n['Note ID']}</span>
+                  <span className="text-[11px] text-muted-foreground">
                     {n.Date} {idx === execNotes.length - 1 ? '· Latest (Highest Weight)' : ''}
                   </span>
                 </div>
-                <p className="text-slate-700">{n.Notes}</p>
+                <p className="text-foreground/80">{n.Notes}</p>
               </div>
             ))}
           </div>
