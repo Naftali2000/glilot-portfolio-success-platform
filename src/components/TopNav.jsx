@@ -1,0 +1,85 @@
+import React from 'react';
+import { ShieldCheck, Building2, Cpu, RotateCcw, Sparkles, LogOut, CalendarDays } from 'lucide-react';
+
+export default function TopNav({ user, asOf, setAsOf, tokenStats, onSignOut, onResetData, dataSourceLabel, storageMode, aiConfigured }) {
+  const isFounder = user.role === 'founder';
+  return (
+    <header className="bg-glilot-navy text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow">
+            <Sparkles className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-bold tracking-tight text-base">Glilot+ Portfolio Success</span>
+              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">
+                {isFounder ? 'Founder portal' : 'Value Creation console'}
+              </span>
+            </div>
+            <p className="text-xs text-slate-400">
+              {isFounder ? 'Your company only' : <>Dataset: <span className="text-slate-200">{dataSourceLabel}</span></>}
+              {storageMode === 'memory' && <span className="ml-2 text-amber-300">Demo storage not connected: edits reset on redeploy</span>}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <label
+            title="Every hold, follow-up and stale-intro rule is evaluated as of this date"
+            className="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs"
+          >
+            <CalendarDays className="w-3.5 h-3.5 text-emerald-400" />
+            As of
+            <input
+              type="date"
+              value={asOf}
+              onChange={(e) => e.target.value && setAsOf(e.target.value)}
+              className="bg-transparent text-slate-100 focus:outline-none [color-scheme:dark]"
+            />
+          </label>
+
+          <div className="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs">
+            {isFounder ? <Building2 className="w-3.5 h-3.5 text-sky-400" /> : <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />}
+            <span className="text-slate-100 font-medium">{user.name}</span>
+            <span className="text-slate-400 hidden md:inline">{user.email}</span>
+          </div>
+
+          {!isFounder && (
+            <div
+              title="AI calls made in this browser session and their estimated paid-tier cost"
+              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/70 border border-slate-700 text-[11px] text-slate-300"
+            >
+              <Cpu className="w-3.5 h-3.5 text-emerald-400" />
+              <span>
+                {!aiConfigured
+                  ? 'AI off: rule-based fallback'
+                  : tokenStats.calls > 0
+                    ? `${tokenStats.totalTokens.toLocaleString()} tok · ~$${tokenStats.estimatedPaidUsd.toFixed(4)} (${tokenStats.lastModel})`
+                    : 'AI ready'}
+              </span>
+            </div>
+          )}
+
+          {onResetData && (
+            <button
+              type="button"
+              onClick={onResetData}
+              title="Reset all demo edits, requests and the Obert queue to the original Excel data"
+              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200"
+          >
+            <LogOut className="w-3.5 h-3.5" /> Switch account
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
