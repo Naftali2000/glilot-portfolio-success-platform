@@ -5,7 +5,8 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import React, { useEffect, useState } from 'react';
-import { Sparkles, Briefcase, Building2, LogIn } from 'lucide-react';
+import { Briefcase, Building2, LogIn } from 'lucide-react';
+import { GlilotWordmark } from './GlilotLogo';
 import { api } from '../api';
 
 export default function Login({ onSignedIn, theme, onToggleTheme }) {
@@ -43,13 +44,13 @@ export default function Login({ onSignedIn, theme, onToggleTheme }) {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6">
       <div className="w-full max-w-3xl space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="size-10 rounded-lg bg-linear-to-br from-emerald-500 to-teal-700 flex items-center justify-center">
-            <Sparkles className="size-5 text-white" aria-hidden="true" />
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight">Glilot+ Portfolio Success</h1>
-            <p className="text-sm text-muted-foreground">Choose who you want to try it as.</p>
+        <div className="flex items-start gap-3">
+          <div className="space-y-4">
+            <GlilotWordmark className="h-9 w-auto text-[#0000B7] dark:text-white" />
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight">Glilot+ Portfolio Success</h1>
+              <p className="text-sm text-muted-foreground">Choose who you want to try it as.</p>
+            </div>
           </div>
           {onToggleTheme && <ThemeToggle theme={theme} onToggle={onToggleTheme} className="ml-auto" />}
         </div>

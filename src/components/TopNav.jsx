@@ -4,12 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Cpu, RotateCcw, Sparkles, LogOut, CalendarDays } from 'lucide-react';
+import { Cpu, RotateCcw, LogOut, CalendarDays } from 'lucide-react';
+import { GlilotMark } from './GlilotLogo';
 
 export function BrandMark({ className = 'size-8' }) {
   return (
-    <div className={`${className} shrink-0 rounded-lg bg-linear-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-sm`}>
-      <Sparkles className="size-4 text-white" aria-hidden="true" />
+    <div className={`${className} shrink-0 rounded-lg bg-[#0000B7] flex items-center justify-center shadow-sm`} title="Glilot Capital">
+      <GlilotMark className="w-[60%] h-auto text-white" />
     </div>
   );
 }
