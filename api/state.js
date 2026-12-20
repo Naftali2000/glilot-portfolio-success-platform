@@ -45,7 +45,9 @@ export default async function handler(req, res) {
   if (!user) return;
 
   if (req.method === 'GET') {
-    const { state, signalStatus } = await loadWithSignals({ refresh: true });
+    // Fast path: never wait on the model here. The browser asks for
+    // 'refreshSignals' in the background when notes are still unread.
+    const { state, signalStatus } = await loadWithSignals({ refresh: false });
     return res.status(200).json({ user, state, signalStatus, storageMode, aiConfigured, aiPaidTier });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -56,6 +58,10 @@ export default async function handler(req, res) {
   const now = new Date().toISOString();
 
   switch (body.action) {
+    case 'refreshSignals': {
+      const { signalStatus } = await loadWithSignals({ refresh: true });
+      return res.status(200).json({ signalStatus });
+    }
     case 'addNote': {
       const exec = state.executives.find((e) => e['Executive ID'] === body.executiveId);
       const notes = String(body.notes || '').trim().slice(0, 1000);

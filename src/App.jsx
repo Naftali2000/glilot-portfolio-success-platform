@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { LayoutDashboard, Send, Database, Sparkles, Layers } from 'lucide-react';
 import { api } from './api';
 import { todayISO } from './engine/matchingEngine';
@@ -40,6 +40,24 @@ export default function App() {
     refresh();
   }, [refresh]);
 
+  // The page loads straight away with cached or rule-based note signals. If
+  // the AI note reader is on and some notes are still unread, read them in the
+  // background and reload once they are done.
+  const [readingNotes, setReadingNotes] = useState(false);
+  const lastPending = useRef(null);
+  const status = internal?.signalStatus;
+  useEffect(() => {
+    if (!internal?.aiConfigured || !status || !status.pending || status.error || readingNotes) return;
+    if (lastPending.current === status.pending) return; // no progress last time: stop
+    lastPending.current = status.pending;
+    setReadingNotes(true);
+    api
+      .internalAction('refreshSignals')
+      .then(() => refresh())
+      .catch(() => {})
+      .finally(() => setReadingNotes(false));
+  }, [internal?.aiConfigured, status, readingNotes, refresh]);
+
   // Run an internal mutation, then reload server state. Errors surface to the caller.
   const act = useCallback(
     async (action, payload) => {
@@ -62,6 +80,7 @@ export default function App() {
 
   async function handleSignOut() {
     await api.logout();
+    lastPending.current = null;
     setInternal(null);
     setFounderView(null);
     setUser(null);
@@ -94,6 +113,17 @@ export default function App() {
       />
 
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-5">
+        {readingNotes && (
+          <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-lg px-4 py-2">
+            AI is reading {status?.pending} meeting notes in the background. Results use the rule-based reader until it finishes.
+          </div>
+        )}
+        {!error && ((user.role === 'founder' && !founderView) || (user.role === 'internal' && !state)) && (
+          <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
+            <span className="w-4 h-4 rounded-full border-2 border-slate-300 border-t-glilot-navy animate-spin" />
+            Loading portfolio data…
+          </div>
+        )}
         {error && <div className="bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-lg px-4 py-2">{error}</div>}
 
         {user.role === 'founder' ? (

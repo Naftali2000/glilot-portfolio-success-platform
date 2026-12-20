@@ -34,6 +34,22 @@ async function set(key, value) {
   return redis(['SET', PREFIX + key, value]);
 }
 
+// Short-lived flags (e.g. an AI cooldown after a failed call).
+export async function getFlag(name) {
+  const key = `flag:${name}`;
+  if (storageMode === 'memory') {
+    const v = mem.kv.get(key);
+    return v && v.until > Date.now() ? v.value : null;
+  }
+  return redis(['GET', PREFIX + key]);
+}
+
+export async function setFlag(name, value, ttlSeconds) {
+  const key = `flag:${name}`;
+  if (storageMode === 'memory') return mem.kv.set(key, { value, until: Date.now() + ttlSeconds * 1000 });
+  return redis(['SET', PREFIX + key, String(value).slice(0, 300), 'EX', String(ttlSeconds)]);
+}
+
 export function seedState() {
   return {
     sourceFile: seed.metadata?.sourceFile || 'Glilot Assignment Data .xlsx',

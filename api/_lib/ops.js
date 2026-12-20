@@ -2,7 +2,7 @@
 // new or edited notes, and enforce guardrails again on the server before any
 // outreach is queued or approved.
 
-import { loadState, saveState, loadSignals, saveSignals } from './store.js';
+import { loadState, saveState, loadSignals, saveSignals, getFlag, setFlag } from './store.js';
 import { aiConfigured, extractSignalsAI } from './ai.js';
 import { noteHash, extractSignalsHeuristic } from '../../src/engine/signals.js';
 import { makeContext, matchRequestAgainstNetwork } from '../../src/engine/matchingEngine.js';
@@ -21,34 +21,52 @@ export function asOfFrom(req) {
   return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined;
 }
 
-// Read notes into signals with AI for any note not seen before.
-// Bounded per call so a request never runs long; the rest is picked up next time.
+function summarize(state, cache, error = null) {
+  const ai = state.meetingNotes.filter((n) => cache[noteHash(n)]?.source === 'ai').length;
+  return { total: state.meetingNotes.length, ai, pending: state.meetingNotes.length - ai, error };
+}
+
+// Read notes into signals with AI for any note not seen before. Chunks run in
+// parallel so a cold start takes one model round trip, not four. After a
+// failure the server waits a few minutes before trying again, so a bad key or
+// an outage never slows every page load.
 export async function refreshSignals(state, { max = 80 } = {}) {
   const cache = await loadSignals();
   const missing = state.meetingNotes.filter((n) => !cache[noteHash(n)]);
-  const status = { total: state.meetingNotes.length, ai: 0, pending: missing.length, error: null };
+  let error = null;
   if (aiConfigured && missing.length) {
-    const batch = missing.slice(0, max);
-    try {
-      for (let i = 0; i < batch.length; i += 20) {
-        const chunk = batch.slice(i, i + 20).map((n) => ({ ...n, hash: noteHash(n) }));
-        const { signals } = await extractSignalsAI(chunk);
-        await saveSignals(signals);
-        Object.assign(cache, signals);
+    const cooldown = await getFlag('ai-cooldown');
+    if (cooldown) {
+      error = cooldown;
+    } else {
+      const batch = missing.slice(0, max).map((n) => ({ ...n, hash: noteHash(n) }));
+      const chunks = [];
+      for (let i = 0; i < batch.length; i += 20) chunks.push(batch.slice(i, i + 20));
+      const results = await Promise.allSettled(chunks.map((c) => extractSignalsAI(c)));
+      const merged = {};
+      for (const r of results) {
+        if (r.status === 'fulfilled') Object.assign(merged, r.value.signals);
+        else error = r.reason?.message || String(r.reason);
       }
-    } catch (err) {
-      status.error = err.message;
+      await saveSignals(merged);
+      Object.assign(cache, merged);
+      if (error) {
+        console.error('[signals] AI extraction failed:', error);
+        await setFlag('ai-cooldown', error, 300);
+      }
     }
   }
-  const hashes = state.meetingNotes.map(noteHash);
-  status.ai = hashes.filter((h) => cache[h]?.source === 'ai').length;
-  status.pending = state.meetingNotes.length - status.ai;
-  return { cache, status };
+  return { cache, status: summarize(state, cache, error) };
 }
 
 export async function loadWithSignals({ refresh = true } = {}) {
   const state = await loadState();
-  const { cache, status } = refresh ? await refreshSignals(state) : { cache: await loadSignals(), status: null };
+  let cache, status;
+  if (refresh) ({ cache, status } = await refreshSignals(state));
+  else {
+    cache = await loadSignals();
+    status = summarize(state, cache, aiConfigured ? await getFlag('ai-cooldown') : null);
+  }
   // Only signals for current notes travel with the state.
   const noteSignals = {};
   for (const n of state.meetingNotes) {

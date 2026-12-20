@@ -52,7 +52,9 @@ export default function TopNav({ user, asOf, setAsOf, tokenStats, onSignOut, onR
             >
               <Cpu className="w-3.5 h-3.5 text-emerald-400" />
               <span>
-                {!aiConfigured
+                {aiConfigured === undefined
+                  ? 'Loading…'
+                  : !aiConfigured
                   ? 'AI off: rule-based fallback'
                   : tokenStats.calls > 0
                     ? `${tokenStats.totalTokens.toLocaleString()} tok · ~$${tokenStats.estimatedPaidUsd.toFixed(4)} (${tokenStats.lastModel})`
