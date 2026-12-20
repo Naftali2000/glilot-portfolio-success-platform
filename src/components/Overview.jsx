@@ -1,14 +1,13 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Label, Pie, PieChart } from 'recharts';
-import { ChevronRight } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { ChevronRight, X } from 'lucide-react';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table';
 import StatusBadge, { requestStatusTone } from './StatusBadge';
 import KpiStrip from './KpiStrip';
 import { BarList, SplitBarList } from './BarList';
 import { useSortable, SortHead } from './sortable';
-import { countHoldReasons } from './guardrailNames';
+import { countHoldReasons, holdName } from './guardrailNames';
 import { matchRequestAgainstNetwork, computeNetworkInsights, makeContext } from '../engine/matchingEngine';
 
 const STATUS_KEYS = {
@@ -41,15 +40,16 @@ const OUTCOME_COLOR = {
 };
 
 
+// An open section: a clear heading and a hairline above, no frame around it.
 function ChartCard({ title, description, children, className }) {
   return (
-    <Card className={`gap-3 min-w-0 ${className || ''}`}>
-      <CardHeader className="gap-1">
-        <CardTitle className="text-sm">{title}</CardTitle>
-        {description && <CardDescription className="text-xs">{description}</CardDescription>}
-      </CardHeader>
-      <CardContent className="px-3 sm:px-6">{children}</CardContent>
-    </Card>
+    <section className={`min-w-0 border-t pt-4 space-y-4 ${className || ''}`}>
+      <header className="space-y-0.5">
+        <h2 className="text-sm font-semibold">{title}</h2>
+        {description && <p className="text-xs text-muted-foreground">{description}</p>}
+      </header>
+      {children}
+    </section>
   );
 }
 
@@ -104,19 +104,37 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
   }, [state, asOf]);
 
   const { sorted, sort, toggle } = useSortable(data.matches, tableGetters, { key: 'id', dir: 'asc' });
+
+  // Clicking a bar or status filters the table below to the requests behind it.
+  const [filter, setFilter] = useState(null); // { kind, value, label }
+  const tableRef = useRef(null);
+  const pick = (kind, value, label) => {
+    const same = filter && filter.kind === kind && filter.value === value;
+    setFilter(same ? null : { kind, value, label });
+    if (!same) setTimeout(() => tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+  };
+  const matchesFilter = (m) => {
+    if (!filter) return true;
+    if (filter.kind === 'status') return m.request.Status === filter.value;
+    if (filter.kind === 'company') return m.company.Name === filter.value;
+    if (filter.kind === 'hold') return m.blockedRelevant.some((b) => b.guardrails.some((g) => g.severity === 'BLOCK' && holdName(g) === filter.value));
+    return true;
+  };
+  const rows = sorted.filter(matchesFilter);
+  const sel = (kind) => (filter?.kind === kind ? filter.value : undefined);
   const total = state.portfolioRequests.length;
   const heldTotal = data.holds.reduce((n, h) => n + h.count, 0);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-10">
       <KpiStrip state={state} user={user} asOf={asOf} onGo={onGo} />
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 *:min-w-0">
+      <div className="grid gap-x-10 gap-y-10 md:grid-cols-2 xl:grid-cols-3 *:min-w-0">
         <ChartCard title="Requests by status" description="Every founder request in the portfolio.">
           <ChartContainer config={statusConfig} className="mx-auto aspect-square h-[230px]">
             <PieChart>
               <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel nameKey="key" />} />
-              <Pie data={data.status} dataKey="count" nameKey="key" innerRadius={62} outerRadius={92} strokeWidth={3} stroke="var(--card)">
+              <Pie data={data.status} dataKey="count" nameKey="key" innerRadius={62} outerRadius={92} strokeWidth={3} stroke="var(--background)" className="cursor-pointer" onClick={(d) => d?.status && pick('status', d.status, d.status)}>
                 <Label
                   content={({ viewBox }) =>
                     viewBox && 'cx' in viewBox ? (
@@ -128,24 +146,38 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
                   }
                 />
               </Pie>
-              <ChartLegend content={<ChartLegendContent nameKey="key" />} className="flex-wrap gap-x-3 gap-y-1 text-xs" />
             </PieChart>
           </ChartContainer>
+          <ul className="flex flex-wrap justify-center gap-1" aria-label="Filter requests by status">
+            {data.status.map((st) => (
+              <li key={st.status}>
+                <button
+                  type="button"
+                  onClick={() => pick('status', st.status, st.status)}
+                  aria-pressed={sel('status') === st.status}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs transition-colors ${sel('status') === st.status ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'}`}
+                >
+                  <span className="size-2 rounded-[2px]" style={{ background: st.fill }} aria-hidden="true" />
+                  {st.status} <span className="tabular-nums text-foreground/80">{st.count}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </ChartCard>
 
         <ChartCard title="Why people are held back" description={`${heldTotal} hold${heldTotal === 1 ? '' : 's'} across all requests. The rules always win over a high fit score.`}>
-          <BarList items={data.holds.map((h) => ({ label: h.reason, value: h.count }))} color="var(--color-slate-400)" ariaLabel="Reasons people are held back" />
+          <BarList items={data.holds.map((h) => ({ label: h.reason, value: h.count }))} color="var(--color-slate-400)" ariaLabel="Reasons people are held back" onSelect={(i) => pick('hold', i.label, `held back: ${i.label}`)} selected={sel('hold')} />
         </ChartCard>
 
         <ChartCard
           title="Unmet demand"
-          description="Topics executives asked about that no portfolio company covers yet. A sourcing signal."
+          description="Topics executives asked about that no portfolio company covers yet. Click one to see who asked, in Catch-ups & signals."
           className="md:col-span-2 xl:col-span-1"
         >
           {data.demand.length === 0 ? (
             <p className="text-sm text-muted-foreground py-10 text-center">No unmet demand in the current notes.</p>
           ) : (
-            <BarList items={data.demand.map((d) => ({ label: d.topic, value: d.count }))} color="var(--chart-1)" ariaLabel="Unmet demand by topic" />
+            <BarList items={data.demand.map((d) => ({ label: d.topic, value: d.count }))} color="var(--chart-1)" ariaLabel="Unmet demand by topic" onSelect={() => onGo('insights')} />
           )}
           {data.asks.length > 0 && (
             <ul className="mt-3 space-y-2 border-t border-border pt-3">
@@ -171,6 +203,8 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
               { key: 'held', label: 'Held back', short: 'held', color: 'var(--chart-5)' }
             ]}
             ariaLabel="Cleared and held-back executives by company"
+            onSelect={(i) => pick('company', i.label, i.label)}
+            selected={sel('company')}
           />
         </ChartCard>
 
@@ -179,15 +213,22 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
         </ChartCard>
       </div>
 
-      <Card className="gap-0 py-0 overflow-hidden min-w-0">
-        <div className="px-5 py-4 border-b border-border">
-          <h2 className="text-sm font-semibold">All requests</h2>
-          <p className="text-xs text-muted-foreground">Click a column to sort. Click a row to open it in Requests &amp; matching.</p>
-        </div>
+      <section ref={tableRef} className="min-w-0 border-t pt-4 space-y-3 scroll-mt-20">
+        <header className="flex flex-wrap items-end justify-between gap-2">
+          <div className="space-y-0.5">
+            <h2 className="text-sm font-semibold">{filter ? `Requests: ${filter.label}` : 'All requests'} <span className="font-normal text-muted-foreground tabular-nums">{rows.length}</span></h2>
+            <p className="text-xs text-muted-foreground">Click any bar above to filter this list. Click a row to open it in Requests &amp; matching.</p>
+          </div>
+          {filter && (
+            <button type="button" onClick={() => setFilter(null)} className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">
+              <X className="size-3" aria-hidden="true" /> Show all requests
+            </button>
+          )}
+        </header>
         <Table>
-          <TableHeader className="bg-muted/40">
+          <TableHeader>
             <TableRow>
-              <SortHead label="ID" col="id" sort={sort} onSort={toggle} className="pl-5" />
+              <SortHead label="ID" col="id" sort={sort} onSort={toggle} className="pl-0" />
               <SortHead label="Company" col="company" sort={sort} onSort={toggle} />
               <SortHead label="Type" col="type" sort={sort} onSort={toggle} className="hidden md:table-cell" />
               <SortHead label="Status" col="status" sort={sort} onSort={toggle} />
@@ -199,7 +240,7 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sorted.map((m) => {
+            {rows.map((m) => {
               const r = m.request;
               const best = m.eligible[0]?.score || 0;
               return (
@@ -212,7 +253,7 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
                   onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpenRequest(r['Request ID']))}
                   className="cursor-pointer focus-visible:outline-2 focus-visible:outline-ring"
                 >
-                  <TableCell className="pl-5 font-mono text-xs">{r['Request ID']}</TableCell>
+                  <TableCell className="pl-0 font-mono text-xs">{r['Request ID']}</TableCell>
                   <TableCell className="font-medium">{m.company.Name}</TableCell>
                   <TableCell className="hidden md:table-cell text-muted-foreground">{r['Request Type']}</TableCell>
                   <TableCell><StatusBadge tone={requestStatusTone(r.Status)}>{r.Status}</StatusBadge></TableCell>
@@ -227,13 +268,13 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
                       <span className="text-xs tabular-nums text-muted-foreground w-6 text-right">{best || '–'}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="pr-3"><ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" /></TableCell>
+                  <TableCell className="pr-0"><ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" /></TableCell>
                 </TableRow>
               );
             })}
           </TableBody>
         </Table>
-      </Card>
+      </section>
     </div>
   );
 }

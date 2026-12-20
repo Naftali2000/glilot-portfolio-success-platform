@@ -440,7 +440,7 @@ export default function InternalConsole({
 
               {/* Gemini Strategic Analysis Output */}
               {activeAiAnalysis && (
-                <div className="bg-muted/40 border rounded-xl p-4 space-y-2.5 text-xs">
+                <div className="border-t pt-4 space-y-2.5 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-semibold text-foreground flex items-center gap-1.5">
                       <Sparkles className="w-4 h-4 text-brand" />
@@ -450,12 +450,12 @@ export default function InternalConsole({
                   </div>
                   <p className="text-foreground/90 leading-relaxed">{activeAiAnalysis.executiveSummary}</p>
                   {activeAiAnalysis.strategicWarning && (
-                    <div className="bg-card border border-l-2 border-l-amber-500 rounded-lg px-3 py-2 text-foreground/90">
+                    <div className="border-l-2 border-l-amber-500 pl-3 text-foreground/90">
                       <strong>Watch out:</strong> {activeAiAnalysis.strategicWarning}
                     </div>
                   )}
                   {activeAiAnalysis.intakeQuality?.missingDetails?.length > 0 && (
-                    <div className="bg-card border rounded-lg px-3 py-2 text-foreground/90">
+                    <div className="border-l-2 border-border pl-3 text-foreground/90">
                       <strong>Questions to ask the founder:</strong>
                       <ul className="list-disc list-inside mt-1 space-y-0.5">
                         {activeAiAnalysis.intakeQuality.missingDetails.map((q, idx) => (
@@ -533,12 +533,9 @@ export default function InternalConsole({
                           {m.guardrails.map((g, i) => (
                             <div
                               key={i}
-                              className={`text-xs rounded-lg px-3 py-1.5 flex items-start gap-2 ${
-                                g.severity === 'CAUTION'
-                                  ? 'bg-card border border-l-2 border-l-amber-500 text-foreground/90'
-                                  : 'bg-card border text-foreground/80'
-                              }`}
+                              className="text-xs flex items-start gap-2 text-foreground/85"
                             >
+                              <span className={`size-1.5 mt-1.5 shrink-0 rounded-full ${g.severity === 'CAUTION' ? 'bg-amber-500' : 'bg-slate-400'}`} aria-hidden="true" />
                               <span className="font-medium shrink-0">{g.label}</span>
                               <span>
                                 {g.reason}{' '}
@@ -550,7 +547,7 @@ export default function InternalConsole({
                       )}
 
                       {/* Evidence & Citations */}
-                      <div className="bg-muted/50 rounded-lg p-3 text-xs space-y-1.5 border border-border/60">
+                      <div className="text-xs space-y-1.5 border-l-2 border-border pl-3">
                         <div className="text-foreground/80">
                           <strong className="text-foreground">Why they fit:</strong> {m.reasons.join(' · ')}
                         </div>
@@ -579,7 +576,7 @@ export default function InternalConsole({
                       </Button>
 
                       {isExpanded && (
-                        <div className="bg-muted/50 border border-border rounded-lg p-3 space-y-2 text-xs">
+                        <div className="border-l-2 border-border pl-3 space-y-2 text-xs">
                           <div className="font-semibold text-foreground/90">Meeting notes, oldest first</div>
                           {m.execNotes.map((n) => (
                             <div key={n['Note ID']} className="flex gap-2">

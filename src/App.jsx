@@ -117,8 +117,8 @@ export default function App() {
   const awaiting = (state?.obertQueue || []).filter((q) => q.status === 'Awaiting approval' && (user.partner === 'Admin' || q.relationshipOwner === user.partner)).length;
   const SECTIONS = [
     { id: 'overview', group: 'Workspace', label: 'Overview', icon: PieChart, purpose: 'Where every founder request stands, who we can introduce, and why people are held back.' },
-    { id: 'triage', group: 'Workspace', label: 'Requests & matching', icon: Inbox, count: state?.portfolioRequests?.length, purpose: 'Pick a founder request, see who in the network we can introduce, and draft the outreach.' },
-    { id: 'obert', group: 'Workspace', label: 'Outreach queue', icon: Send, count: state?.obertQueue?.length || 0, alert: awaiting > 0, purpose: 'Intros waiting for the relationship owner to approve, and the replies coming back from Obert.' },
+    { id: 'triage', group: 'Workspace', label: 'Requests & matching', icon: Inbox, purpose: 'Pick a founder request, see who in the network we can introduce, and draft the outreach.' },
+    { id: 'obert', group: 'Workspace', label: 'Outreach queue', icon: Send, count: awaiting || undefined, alert: awaiting > 0, purpose: 'Intros waiting for the relationship owner to approve, and the replies coming back from Obert.' },
     { id: 'insights', group: 'Workspace', label: 'Catch-ups & signals', icon: Sparkles, purpose: 'Executives we promised to follow up with, intros to chase, and needs no portfolio company covers yet.' },
     { id: 'datalab', group: 'Tools', label: 'Data lab', icon: Database, purpose: 'Add a meeting note or upload the spreadsheet and watch the matches and holds update.' },
     { id: 'architecture', group: 'Tools', label: 'How it works', icon: Layers, purpose: 'How the AI and rules work together, who can see what, and what each AI call costs.' }

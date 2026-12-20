@@ -46,7 +46,7 @@ export default function Login({ onSignedIn, theme, onToggleTheme }) {
       <div className="w-full max-w-3xl space-y-6">
         <div className="flex items-start gap-3">
           <div className="space-y-4">
-            <GlilotWordmark className="h-9 w-auto text-[#0000B7] dark:text-white" />
+            <GlilotWordmark className="h-9 w-auto text-[#0000B7] dark:text-[#5560ff]" />
             <div>
               <h1 className="text-xl font-semibold tracking-tight">Glilot+ Portfolio Success</h1>
               <p className="text-sm text-muted-foreground">Choose who you want to try it as.</p>

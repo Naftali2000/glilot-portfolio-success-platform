@@ -177,7 +177,7 @@ export default function FounderPortal({
   return (
     <div className="space-y-6">
       {/* Hero: who this is for and what it offers */}
-      <div className="bg-card rounded-xl p-6 shadow-xs border">
+      <div className="pb-6 border-b">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -214,7 +214,7 @@ export default function FounderPortal({
         {/* RBAC Redaction Transparency Drawer */}
         {showRbacDrawer && (
           <div className="mt-5 pt-4 border-t grid md:grid-cols-2 gap-4 text-xs">
-            <div className="bg-muted/40 border rounded-lg p-3.5">
+            <div>
               <div className="font-medium text-foreground flex items-center gap-1.5 mb-2">
                 <CheckCircle2 className="w-4 h-4" /> What your account can see
               </div>
@@ -224,7 +224,7 @@ export default function FounderPortal({
                 ))}
               </ul>
             </div>
-            <div className="bg-muted/40 border rounded-lg p-3.5">
+            <div>
               <div className="font-medium text-foreground flex items-center gap-1.5 mb-2">
                 <EyeOff className="w-4 h-4" /> Never sent to your browser (filtered on the server)
               </div>
@@ -267,7 +267,7 @@ export default function FounderPortal({
                 type="button"
                 onClick={() => openWizard(o.type)}
                 data-slot="card"
-                className="group text-left rounded-xl border bg-card text-card-foreground shadow-sm p-4 hover:border-emerald-300 dark:hover:border-emerald-500/50 hover:shadow-md transition space-y-1.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="group text-left rounded-lg p-3 -m-3 sm:m-0 sm:p-3 hover:bg-muted/70 transition-colors space-y-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                   <Icon className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
@@ -441,9 +441,9 @@ export default function FounderPortal({
                           <Users className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
                           Who we found (names hidden until they agree)
                         </div>
-                        <ul className="space-y-1.5">
+                        <ul className="divide-y border-y">
                           {req.anonymizedCandidates.map((c, idx) => (
-                            <li key={idx} className="flex items-center justify-between text-xs bg-muted/50 border border-border rounded-lg px-3 py-2">
+                            <li key={idx} className="flex items-center justify-between text-xs py-2">
                               <span>
                                 <span className="font-semibold text-foreground/90">{c.roleCategory}</span>
                                 {c.tier === 'VIP' && <span className="text-muted-foreground"> · senior network</span>}
@@ -462,7 +462,7 @@ export default function FounderPortal({
                         </div>
                         <ul className="space-y-1.5">
                           {req.confirmedIntros.map((ci) => (
-                            <li key={ci.id} className="text-xs bg-muted/40 border rounded-lg px-3 py-2 space-y-0.5">
+                            <li key={ci.id} className="text-xs border-l-2 border-l-brand pl-3 py-1 space-y-0.5">
                               <div className="font-medium text-foreground">{ci.displayTitle}</div>
                               <div className="text-[11px] text-muted-foreground">{ci.status} · {ci.date}</div>
                             </li>

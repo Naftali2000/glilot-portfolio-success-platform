@@ -6,8 +6,8 @@ import { computeNetworkInsights, makeContext } from '../engine/matchingEngine';
 // a small marker where it means something (overdue, on hold).
 function Section({ icon: Icon, title, count, description, marker, children }) {
   return (
-    <section className="rounded-xl border bg-card shadow-xs">
-      <header className="flex items-start gap-2.5 px-5 pt-4 pb-3 border-b">
+    <section className="min-w-0 border-t pt-4">
+      <header className="flex items-start gap-2.5 pb-2">
         <Icon className="size-4 mt-0.5 text-muted-foreground shrink-0" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold flex items-center gap-2">
@@ -25,7 +25,7 @@ function Section({ icon: Icon, title, count, description, marker, children }) {
 
 function Row({ title, meta, children }) {
   return (
-    <li className="px-5 py-3 space-y-1">
+    <li className="py-3 space-y-1">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <span className="text-sm font-medium">{title}</span>
         {meta && <span className="text-xs text-muted-foreground">{meta}</span>}
@@ -41,14 +41,14 @@ const Quote = ({ text, id }) => (
   </p>
 );
 
-const Empty = ({ children }) => <p className="px-5 py-6 text-sm text-muted-foreground">{children}</p>;
+const Empty = ({ children }) => <p className="py-4 text-sm text-muted-foreground">{children}</p>;
 
 export default function NetworkInsights({ state, asOf }) {
   const insights = useMemo(() => computeNetworkInsights(state, makeContext(state, asOf)), [state, asOf]);
   const exec = (e) => `${e.Name} · ${e.Role}, ${e.Company}`;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-10">
       <Section
         icon={Lightbulb}
         title="Unmet demand"
@@ -69,7 +69,7 @@ export default function NetworkInsights({ state, asOf }) {
         )}
       </Section>
 
-      <div className="grid lg:grid-cols-2 gap-5 items-start">
+      <div className="grid lg:grid-cols-2 gap-x-10 gap-y-10 items-start">
         <Section
           icon={Clock}
           title="Overdue follow-ups we promised"
