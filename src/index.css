@@ -59,6 +59,7 @@ label:has(input[type='checkbox']) { cursor: pointer; }
 .dark .bg-white\/90 { background-color: #111a2e; }
 .dark .bg-slate-100,
 .dark .hover\:bg-slate-50:hover { background-color: #1a2540; }
+.dark .bg-slate-200\/70 { background-color: #1a2540; }
 .dark .bg-slate-200,
 .dark .hover\:bg-slate-100:hover { background-color: #243049; }
 .dark .border-slate-100,

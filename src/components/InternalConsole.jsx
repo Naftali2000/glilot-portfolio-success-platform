@@ -183,7 +183,7 @@ export default function InternalConsole({
   return (
     <div className="grid lg:grid-cols-12 gap-5 items-start">
       {/* LEFT PANE: Portfolio Request Triage Queue */}
-      <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="lg:col-span-4 lg:sticky lg:top-20 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-4 border-b border-slate-200 space-y-3 bg-slate-50/70">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-slate-900">

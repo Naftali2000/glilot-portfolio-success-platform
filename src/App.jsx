@@ -4,6 +4,7 @@ import { api } from './api';
 import { useTheme } from './theme';
 import { todayISO } from './engine/matchingEngine';
 import TopNav from './components/TopNav';
+import KpiStrip from './components/KpiStrip';
 import Login from './components/Login';
 import FounderPortal from './components/FounderPortal';
 import InternalConsole from './components/InternalConsole';
@@ -123,9 +124,15 @@ export default function App() {
           </div>
         )}
         {!error && ((user.role === 'founder' && !founderView) || (user.role === 'internal' && !state)) && (
-          <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
-            <span className="w-4 h-4 rounded-full border-2 border-slate-300 border-t-glilot-navy animate-spin" />
-            Loading portfolio data…
+          <div aria-busy="true" aria-label="Loading portfolio data" className="space-y-4 animate-pulse">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {[0, 1, 2, 3, 4].map((i) => <div key={i} className="h-[74px] rounded-xl bg-slate-200/70" />)}
+            </div>
+            <div className="h-11 rounded-xl bg-slate-200/70" />
+            <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-5">
+              <div className="h-96 rounded-xl bg-slate-200/70" />
+              <div className="h-96 rounded-xl bg-slate-200/70" />
+            </div>
           </div>
         )}
         {error && <div className="bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-lg px-4 py-2">{error}</div>}
@@ -146,6 +153,8 @@ export default function App() {
         ) : (
           state && (
             <>
+              <h1 className="sr-only">Value Creation console</h1>
+              <KpiStrip state={state} user={user} asOf={asOf} onGo={setInternalTab} />
               <nav role="tablist" aria-label="Console sections" className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
                 {INTERNAL_TABS.map((t) => {
                   const Icon = t.icon;
