@@ -5,7 +5,7 @@ Hi [Recruiter / Hiring Team Name],
 Thank you for the opportunity to work on this assignment. I selected **Option 3: External-Facing Portfolio Success Platform** and built a functional dual-interface prototype (**Glilot+ Portfolio Success**) using all five sheets of the provided dataset.
 
 ### 1. Working Prototype & 60-Second Guided Exploration
-* **Live Prototype URL:** [INSERT YOUR VERCEL URL HERE]
+* **Live Prototype URL:** https://glilot-portfolio-success-platform.vercel.app
 * **Access / Demo Credentials:** No purchase or API key needed. Sign in with one click from the login page, or use any account below with password `glilot-demo`:
   * **Glilot team:** `admin@glilot.demo`, `partner.a@glilot.demo`, `partner.b@glilot.demo`, `partner.c@glilot.demo`
   * **Founders:** `founder@accesspilot.demo`, `founder@agentfence.demo`, `founder@codebeacon.demo` (one per portfolio company)
