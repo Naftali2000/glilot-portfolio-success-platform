@@ -126,10 +126,10 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
       </div>
 
       {/* Live Note Mutator */}
-      <div className="grid lg:grid-cols-12 gap-5">
+      <div className="grid lg:grid-cols-2 gap-5 items-start">
         <form
           onSubmit={handleAddNote}
-          className="lg:col-span-6 bg-card rounded-xl border border-border shadow-xs p-5 space-y-4"
+          className="min-w-0 bg-card rounded-xl border border-border shadow-xs p-5 space-y-4"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-foreground">Add a meeting note</h3>
@@ -152,7 +152,7 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="note-exec">Executive</Label>
               <NativeSelect id="note-exec" className="w-full" value={selectedExecId} onChange={(e) => setSelectedExecId(e.target.value)}>
@@ -165,7 +165,7 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="note-date">Meeting date</Label>
-              <Input id="note-date" type="date" value={noteDate} onChange={(e) => setNoteDate(e.target.value)} />
+              <Input id="note-date" type="date" className="w-fit" value={noteDate} onChange={(e) => setNoteDate(e.target.value)} />
             </div>
           </div>
 
@@ -181,7 +181,7 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
             />
           </div>
 
-          <Button type="submit" className="w-fit bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500">
+          <Button type="submit" className="w-fit">
             <PlusCircle />
             Add note and recalculate
           </Button>
@@ -200,7 +200,7 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
         </form>
 
         {/* Current Timeline Preview */}
-        <div className="lg:col-span-6 bg-card rounded-xl border border-border shadow-xs p-5 space-y-3">
+        <div className="min-w-0 bg-card rounded-xl border border-border shadow-xs p-5 space-y-3">
           <h3 className="text-sm font-bold text-foreground">
             Current Notes for {selectedExec?.Name} ({selectedExec?.Role}, {selectedExec?.Company})
           </h3>
@@ -210,7 +210,7 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
                 key={n['Note ID']}
                 className={`rounded-lg p-3 text-xs border ${
                   idx === execNotes.length - 1
-                    ? 'bg-emerald-50/50 border-emerald-200'
+                    ? 'bg-card border-border border-l-2 border-l-brand'
                     : 'bg-muted/50 border-border'
                 }`}
               >

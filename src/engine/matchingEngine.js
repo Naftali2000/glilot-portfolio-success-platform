@@ -421,7 +421,15 @@ export function projectFounderView(state, portfolioId, ctx = makeContext(state))
     const myObertItems = (state.obertQueue || []).filter(
       (q) => q.portfolioId === portfolioId && (q.requestId === req['Request ID'] || !q.requestId) && !q.engagementId
     );
-    const myEngs = state.engagements.filter((e) => e['Portfolio ID'] === portfolioId);
+    // Engagement rows carry no request ID, so count only the rows this request's
+    // own approved intros wrote. Otherwise one booked meeting (or an older intro
+    // from the spreadsheet) shows up on every request the company has.
+    const linkedEngIds = new Set(
+      (state.obertQueue || [])
+        .filter((q) => q.portfolioId === portfolioId && q.requestId === req['Request ID'] && q.engagementId)
+        .map((q) => q.engagementId)
+    );
+    const myEngs = state.engagements.filter((e) => e['Portfolio ID'] === portfolioId && linkedEngIds.has(e['Engagement ID']));
 
     const meetingsBooked =
       myEngs.filter((e) => e.Status === 'Meeting accepted').length +

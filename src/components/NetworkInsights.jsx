@@ -1,122 +1,168 @@
 import React, { useMemo } from 'react';
-import { Clock, Calendar, Lightbulb, ShieldOff } from 'lucide-react';
+import { Clock, CalendarDays, Lightbulb, ShieldOff, Hourglass } from 'lucide-react';
 import { computeNetworkInsights, makeContext } from '../engine/matchingEngine';
+
+// One quiet section style for every list on this page. Color appears only as
+// a small marker where it means something (overdue, on hold).
+function Section({ icon: Icon, title, count, description, marker, children }) {
+  return (
+    <section className="rounded-xl border bg-card shadow-xs">
+      <header className="flex items-start gap-2.5 px-5 pt-4 pb-3 border-b">
+        <Icon className="size-4 mt-0.5 text-muted-foreground shrink-0" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-sm font-semibold flex items-center gap-2">
+            {title}
+            <span className="text-xs font-normal text-muted-foreground tabular-nums">{count}</span>
+            {marker}
+          </h2>
+          {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
+        </div>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function Row({ title, meta, children }) {
+  return (
+    <li className="px-5 py-3 space-y-1">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <span className="text-sm font-medium">{title}</span>
+        {meta && <span className="text-xs text-muted-foreground">{meta}</span>}
+      </div>
+      {children}
+    </li>
+  );
+}
+
+const Quote = ({ text, id }) => (
+  <p className="text-xs text-muted-foreground leading-relaxed border-l-2 border-border pl-2.5">
+    {text} <span className="font-mono text-[10px] text-muted-foreground/80">{id}</span>
+  </p>
+);
+
+const Empty = ({ children }) => <p className="px-5 py-6 text-sm text-muted-foreground">{children}</p>;
 
 export default function NetworkInsights({ state, asOf }) {
   const insights = useMemo(() => computeNetworkInsights(state, makeContext(state, asOf)), [state, asOf]);
+  const exec = (e) => `${e.Name} · ${e.Role}, ${e.Company}`;
 
   return (
     <div className="space-y-5">
-      {/* Unmet Portfolio / VC Sourcing Signal */}
-      <div className="bg-linear-to-r from-indigo-950 to-glilot-navy text-white rounded-2xl p-6 shadow-xs space-y-3">
-        <div className="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider">
-          <Lightbulb className="w-4 h-4" />
-          Unmet demand: a need no portfolio company covers yet
-        </div>
+      <Section
+        icon={Lightbulb}
+        title="Unmet demand"
+        count={insights.unmetSignals.length}
+        description="Needs an executive raised that no portfolio company covers yet. A sourcing signal for the investment team."
+      >
         {insights.unmetSignals.length === 0 ? (
-          <p className="text-xs text-slate-300">No unmet whitespace signals detected in current notes.</p>
+          <Empty>No unmet needs in the current notes.</Empty>
         ) : (
-          insights.unmetSignals.map((sig) => (
-            <div key={sig.executive['Executive ID']} className="bg-white/10 border border-white/15 rounded-xl p-4 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-sm">{sig.signalTitle}</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30">
-                  {sig.executive['Executive ID']} · {sig.executive.Name} ({sig.executive.Role}, {sig.executive.Company})
-                </span>
-              </div>
-              <p className="text-xs text-slate-200 leading-relaxed">{sig.whyItMatters}</p>
-              <p className="text-xs text-emerald-300 italic">
-                Evidence ({sig.latestNote['Note ID']}, {sig.latestNote.Date}): &ldquo;{sig.latestNote.Notes}&rdquo;
-              </p>
-            </div>
-          ))
+          <ul className="divide-y">
+            {insights.unmetSignals.map((sig) => (
+              <Row key={sig.executive['Executive ID']} title={sig.signalTitle} meta={`${exec(sig.executive)} (${sig.executive['Executive ID']})`}>
+                <p className="text-sm text-foreground/80">{sig.whyItMatters}</p>
+                <Quote text={`“${sig.latestNote.Notes}”`} id={`${sig.latestNote['Note ID']} · ${sig.latestNote.Date}`} />
+              </Row>
+            ))}
+          </ul>
         )}
+      </Section>
+
+      <div className="grid lg:grid-cols-2 gap-5 items-start">
+        <Section
+          icon={Clock}
+          title="Overdue follow-ups we promised"
+          count={insights.overdueFollowups.length}
+          marker={insights.overdueFollowups.length > 0 && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-normal text-muted-foreground">
+              <span className="size-1.5 rounded-full bg-rose-500" aria-hidden="true" /> Past due
+            </span>
+          )}
+        >
+          {insights.overdueFollowups.length === 0 ? (
+            <Empty>Nothing overdue.</Empty>
+          ) : (
+            <ul className="divide-y">
+              {insights.overdueFollowups.map((item) => (
+                <Row
+                  key={item.executive['Executive ID']}
+                  title={item.executive.Name}
+                  meta={<>{item.executive['Relationship Owner']} · <span className="text-rose-700 dark:text-rose-300">due {item.followUpBy.slice(0, 7)}</span></>}
+                >
+                  <div className="text-xs text-muted-foreground">{item.executive.Role}, {item.executive.Company}</div>
+                  <Quote text={`“${item.latestNote.Notes}”`} id={item.latestNote['Note ID']} />
+                </Row>
+              ))}
+            </ul>
+          )}
+        </Section>
+
+        <Section icon={CalendarDays} title="Follow-ups due this month" count={insights.decemberCatchups.length}>
+          {insights.decemberCatchups.length === 0 ? (
+            <Empty>No follow-ups due this month.</Empty>
+          ) : (
+            <ul className="divide-y">
+              {insights.decemberCatchups.map((item) => (
+                <Row key={item.executive['Executive ID']} title={item.executive.Name} meta={`${item.executive['Relationship Owner']} · ${item.executive.Tier}`}>
+                  <div className="text-xs text-muted-foreground">{item.executive.Role}, {item.executive.Company}</div>
+                  <Quote text={`“${item.latestNote.Notes}”`} id={item.latestNote['Note ID']} />
+                </Row>
+              ))}
+            </ul>
+          )}
+        </Section>
       </div>
 
-      {/* Overdue & December Catch-Ups */}
-      <div className="grid md:grid-cols-2 gap-5">
-        <div className="bg-card rounded-xl border border-amber-200 shadow-xs p-5 space-y-3">
-          <h3 className="text-sm font-bold text-amber-900 flex items-center gap-1.5">
-            <Clock className="w-4 h-4 text-amber-600" />
-            Overdue follow-ups we promised ({insights.overdueFollowups.length})
-          </h3>
-          <div className="space-y-2.5">
-            {insights.overdueFollowups.map((item) => (
-              <div key={item.executive['Executive ID']} className="bg-amber-50/70 border border-amber-200 rounded-lg p-3 text-xs space-y-1">
-                <div className="flex items-center justify-between font-bold text-foreground">
-                  <span>{item.executive.Name} ({item.executive['Executive ID']})</span>
-                  <span className="text-[11px] text-amber-800">{item.executive['Relationship Owner']} · due {item.followUpBy.slice(0, 7)} ({item.sourceNote})</span>
-                </div>
-                <div className="text-muted-foreground">{item.executive.Role}, {item.executive.Company}</div>
-                <div className="text-foreground/90 italic">&ldquo;{item.latestNote.Notes}&rdquo; ({item.latestNote['Note ID']})</div>
-              </div>
+      <Section
+        icon={Hourglass}
+        title="Pending intros to chase"
+        count={insights.staleIntros.length}
+        description="No answer for more than 30 days. These stay blocked for new intros; the owner should nudge instead."
+      >
+        {insights.staleIntros.length === 0 ? (
+          <Empty>No stale intros.</Empty>
+        ) : (
+          <ul className="divide-y">
+            {insights.staleIntros.map((item) => (
+              <Row
+                key={item.engagement['Engagement ID']}
+                title={`${item.executive.Name} → ${item.company?.Name}`}
+                meta={`${item.age} days · owner ${item.executive['Relationship Owner']} · ${item.engagement['Engagement ID']}`}
+              >
+                <p className="text-xs text-muted-foreground">{item.engagement.Notes}</p>
+              </Row>
             ))}
-          </div>
-        </div>
+          </ul>
+        )}
+      </Section>
 
-        <div className="bg-card rounded-xl border border-sky-200 shadow-xs p-5 space-y-3">
-          <h3 className="text-sm font-bold text-sky-900 flex items-center gap-1.5">
-            <Calendar className="w-4 h-4 text-sky-600" />
-            Follow-ups due this month ({insights.decemberCatchups.length})
-          </h3>
-          <div className="space-y-2.5">
-            {insights.decemberCatchups.map((item) => (
-              <div key={item.executive['Executive ID']} className="bg-sky-50/60 border border-sky-200 rounded-lg p-3 text-xs space-y-1">
-                <div className="flex items-center justify-between font-bold text-foreground">
-                  <span>{item.executive.Name} ({item.executive['Executive ID']})</span>
-                  <span className="text-[11px] text-sky-800">{item.executive['Relationship Owner']} · {item.executive.Tier}</span>
+      <Section
+        icon={ShieldOff}
+        title="Do-not-contact and active holds"
+        count={insights.dncHolds.length}
+        description="Nobody on this list is offered for an intro until the hold ends."
+      >
+        {insights.dncHolds.length === 0 ? (
+          <Empty>No active holds.</Empty>
+        ) : (
+          <ul className="divide-y">
+            {insights.dncHolds.map((item) => (
+              <Row
+                key={item.executive['Executive ID']}
+                title={`${item.executive.Name} · ${item.executive.Company}`}
+                meta={item.until ? `until ${item.until}` : 'no end date'}
+              >
+                <div className="flex items-start gap-1.5 text-xs text-foreground/80">
+                  <span className="size-1.5 mt-1.5 shrink-0 rounded-full bg-slate-400" aria-hidden="true" />
+                  <span className="first-letter:uppercase">{String(item.reason).replace(/_/g, ' ')}</span>
                 </div>
-                <div className="text-muted-foreground">{item.executive.Role}, {item.executive.Company}</div>
-                <div className="text-foreground/90 italic">&ldquo;{item.latestNote.Notes}&rdquo; ({item.latestNote['Note ID']})</div>
-              </div>
+                <Quote text={item.latestNote.Notes} id={item.latestNote['Note ID']} />
+              </Row>
             ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Stale pending intros: chase, don't re-introduce */}
-      <div className="bg-card rounded-xl border border-border shadow-xs p-5 space-y-3">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-          <Clock className="w-4 h-4 text-muted-foreground" />
-          Pending intros to chase ({insights.staleIntros.length})
-        </h3>
-        <p className="text-xs text-muted-foreground">No answer for more than 30 days. These stay blocked for new intros; the owner should nudge instead.</p>
-        <div className="grid md:grid-cols-2 gap-3">
-          {insights.staleIntros.map((item) => (
-            <div key={item.engagement['Engagement ID']} className="bg-muted/50 border border-border rounded-lg p-3 text-xs space-y-1">
-              <div className="font-bold text-foreground">
-                {item.executive.Name} → {item.company?.Name} ({item.engagement['Engagement ID']})
-              </div>
-              <div className="text-foreground/80">
-                Pending {item.age} days · owner {item.executive['Relationship Owner']} · {item.engagement.Notes}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Active DNC / Hold Protection List */}
-      <div className="bg-card rounded-xl border border-border shadow-xs p-5 space-y-3">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-          <ShieldOff className="w-4 h-4 text-rose-600" />
-          Do-not-contact and active holds ({insights.dncHolds.length})
-        </h3>
-        <div className="grid md:grid-cols-2 gap-3">
-          {insights.dncHolds.map((item) => (
-            <div key={item.executive['Executive ID']} className="bg-rose-50/50 border border-rose-200 rounded-lg p-3 text-xs space-y-1">
-              <div className="font-bold text-foreground">
-                {item.executive.Name} ({item.executive['Executive ID']}) — {item.executive.Company}
-              </div>
-              <div className="text-rose-800 font-semibold">
-                {String(item.reason).replace(/_/g, ' ')}{item.until ? ` until ${item.until}` : ''}
-              </div>
-              <div className="text-rose-900">
-                {item.latestNote.Notes} <span className="font-mono text-[10px]">[{item.latestNote['Note ID']}]</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+          </ul>
+        )}
+      </Section>
     </div>
   );
 }

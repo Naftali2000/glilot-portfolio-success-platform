@@ -58,7 +58,7 @@ export default function Login({ onSignedIn, theme, onToggleTheme }) {
         <div className="grid md:grid-cols-2 gap-4">
           <Card className="gap-3">
             <CardHeader>
-              <CardTitle className="flex items-center gap-1.5"><Briefcase className="size-4 text-emerald-600" aria-hidden="true" /> Glilot team</CardTitle>
+              <CardTitle className="flex items-center gap-1.5"><Briefcase className="size-4 text-muted-foreground" aria-hidden="true" /> Glilot team</CardTitle>
               <CardDescription>Triage founder requests, approve intros and track follow-ups.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-1.5">
@@ -72,7 +72,7 @@ export default function Login({ onSignedIn, theme, onToggleTheme }) {
           </Card>
           <Card className="gap-3">
             <CardHeader>
-              <CardTitle className="flex items-center gap-1.5"><Building2 className="size-4 text-sky-600" aria-hidden="true" /> Portfolio founder</CardTitle>
+              <CardTitle className="flex items-center gap-1.5"><Building2 className="size-4 text-muted-foreground" aria-hidden="true" /> Portfolio founder</CardTitle>
               <CardDescription>Ask Glilot for help and follow your requests.</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-1.5">

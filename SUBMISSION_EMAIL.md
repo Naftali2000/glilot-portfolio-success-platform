@@ -28,7 +28,7 @@ Five screenshots are attached: sign-in, Overview, Requests & matching, the found
 * **Who sees what.** Every role receives only the data it is allowed to see, enforced on the server for each request. Founders reach a separate founder API that builds their view on the server. Partners can approve intros only for relationships they own, and every action is written to an audit log.
 * **Security.** Signed HttpOnly, Secure, SameSite session cookies with roles inside the signed token; rate limits on sign-in, founder requests, data changes and AI calls, plus one daily AI spending cap; caps on stored data and on any text that reaches a prompt, with founder and note text marked as data rather than instructions; prompts built only on the server from IDs, so the AI key never reaches the browser; and security headers (CSP, HSTS, frame blocking). `npm audit` is clean.
 * **Cost.** Each note is read once and cached by content hash, and only the top six cleared candidates reach the analysis prompt. At 500 executives, 500 new notes and 100 requests a month, that is roughly USD 1 a month.
-* **Reliability.** 47 automated tests cover every planted trap in the data, reworded notes, holds that expire by date, permissions, and the abuse limits.
+* **Reliability.** 48 automated tests cover every planted trap in the data, reworded notes, holds that expire by date, permissions, and the abuse limits.
 * **Trade-offs.** One shared demo dataset (the Value Creation Lead can reset it) and demo accounts rather than SSO. The rule-based fallback reader covers common phrasings only, which is why the AI reader is the main path.
 
 ---

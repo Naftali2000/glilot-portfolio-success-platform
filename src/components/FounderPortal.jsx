@@ -86,15 +86,15 @@ function RequestTimeline({ req }) {
             {!last && (
               <span
                 aria-hidden="true"
-                className={`absolute left-[15px] top-8 bottom-0 w-0.5 md:left-8 md:right-0 md:top-[15px] md:bottom-auto md:h-0.5 md:w-auto ${s.done ? 'bg-emerald-500' : 'bg-border'}`}
+                className={`absolute left-[15px] top-8 bottom-0 w-0.5 md:left-8 md:right-0 md:top-[15px] md:bottom-auto md:h-0.5 md:w-auto ${s.done ? 'bg-brand/60' : 'bg-border'}`}
               />
             )}
             <span
               className={`relative z-10 size-8 shrink-0 rounded-full flex items-center justify-center border-2 ${
                 s.done
-                  ? 'bg-emerald-500 border-emerald-500 text-white'
+                  ? 'bg-brand border-brand text-brand-foreground'
                   : s.current
-                  ? 'bg-card border-emerald-500 text-emerald-600 ring-4 ring-emerald-500/15'
+                  ? 'bg-card border-brand text-brand ring-4 ring-brand/15'
                   : 'bg-card border-border text-muted-foreground'
               }`}
             >
@@ -177,15 +177,15 @@ export default function FounderPortal({
   return (
     <div className="space-y-6">
       {/* Hero: who this is for and what it offers */}
-      <div className="bg-linear-to-r from-sky-950 via-slate-900 to-glilot-navy text-white rounded-2xl p-6 shadow-xs border border-sky-900/50">
+      <div className="bg-card rounded-xl p-6 shadow-xs border">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 text-xs font-medium">
+            <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <Lock className="w-3.5 h-3.5" aria-hidden="true" />
               Private to {company.Name} and the Glilot team
             </div>
-            <h1 className="text-2xl font-bold tracking-tight">Glilot Value Creation for {company.Name}</h1>
-            <p className="text-sm text-slate-300 leading-relaxed">
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Glilot Value Creation for {company.Name}</h1>
+            <p className="text-sm text-muted-foreground leading-relaxed">
               Tell us what you need, such as buyers to talk to or design partners to test with. We find the right senior people
               in Glilot&apos;s network, ask them first, and share their names only once they agree to meet you.
             </p>
@@ -195,15 +195,15 @@ export default function FounderPortal({
             <button
               type="button"
               onClick={() => setShowRbacDrawer(!showRbacDrawer)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 transition"
+              className="flex items-center gap-1.5 h-9 px-3 rounded-md border bg-card hover:bg-accent text-sm font-medium transition-colors"
             >
-              <Shield className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+              <Shield className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
               {showRbacDrawer ? 'Hide access rules' : 'What I can see'}
             </button>
             <button
               type="button"
               onClick={() => openWizard()}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-foreground font-semibold text-xs shadow-sm transition"
+              className="flex items-center gap-1.5 h-9 px-4 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium shadow-xs transition-colors"
             >
               <PlusCircle className="w-4 h-4" aria-hidden="true" />
               Ask for help
@@ -213,22 +213,22 @@ export default function FounderPortal({
 
         {/* RBAC Redaction Transparency Drawer */}
         {showRbacDrawer && (
-          <div className="mt-5 pt-4 border-t border-slate-700/80 grid md:grid-cols-2 gap-4 text-xs">
-            <div className="bg-emerald-950/40 border border-emerald-700/40 rounded-xl p-3.5">
-              <div className="font-semibold text-emerald-300 flex items-center gap-1.5 mb-2">
+          <div className="mt-5 pt-4 border-t grid md:grid-cols-2 gap-4 text-xs">
+            <div className="bg-muted/40 border rounded-lg p-3.5">
+              <div className="font-medium text-foreground flex items-center gap-1.5 mb-2">
                 <CheckCircle2 className="w-4 h-4" /> What your account can see
               </div>
-              <ul className="space-y-1 text-slate-200 list-disc list-inside">
+              <ul className="space-y-1 text-muted-foreground list-disc list-inside">
                 {rbacPolicy.visibleToFounder.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
               </ul>
             </div>
-            <div className="bg-rose-950/40 border border-rose-700/40 rounded-xl p-3.5">
-              <div className="font-semibold text-rose-300 flex items-center gap-1.5 mb-2">
+            <div className="bg-muted/40 border rounded-lg p-3.5">
+              <div className="font-medium text-foreground flex items-center gap-1.5 mb-2">
                 <EyeOff className="w-4 h-4" /> Never sent to your browser (filtered on the server)
               </div>
-              <ul className="space-y-1 text-slate-200 list-disc list-inside">
+              <ul className="space-y-1 text-muted-foreground list-disc list-inside">
                 {rbacPolicy.redactedFromFounder.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
@@ -247,7 +247,7 @@ export default function FounderPortal({
 
       {/* Confirmation Banner after Submitting */}
       {submittedBanner && (
-        <Alert className="border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+        <Alert>
           <CheckCircle2 className="text-emerald-600" />
           <AlertDescription>
             <span>Request <strong>{submittedBanner}</strong> sent. The Glilot team can see it now.</span>
@@ -270,11 +270,11 @@ export default function FounderPortal({
                 className="group text-left rounded-xl border bg-card text-card-foreground shadow-sm p-4 hover:border-emerald-300 dark:hover:border-emerald-500/50 hover:shadow-md transition space-y-1.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                  <Icon className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                  <Icon className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
                   {o.type}
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">{o.blurb}</p>
-                <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-700 group-hover:underline">
+                <span className="inline-flex items-center gap-0.5 text-xs font-medium text-brand group-hover:underline">
                   Ask for this <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </span>
               </button>
@@ -380,16 +380,16 @@ export default function FounderPortal({
             <h2 id="your-requests" className="text-base font-bold text-foreground">Your requests</h2>
             <p className="text-xs text-muted-foreground">Where each request stands. Names appear once an executive agrees to meet.</p>
           </div>
-          <dl className="flex items-center gap-4 text-xs">
+          <dl className="grid grid-cols-2 sm:flex sm:items-end gap-x-6 gap-y-2 sm:gap-5 text-xs w-full sm:w-auto">
             {[
               ['Open', requests.length, 'text-foreground'],
-              ['People found', totalVetted, 'text-emerald-700'],
-              ['Waiting for a yes', totalPending, 'text-amber-600'],
-              ['Meetings', totalMeetings, 'text-sky-700']
+              ['People found', totalVetted, 'text-foreground'],
+              ['Waiting for a yes', totalPending, 'text-foreground'],
+              ['Meetings', totalMeetings, 'text-foreground']
             ].map(([label, value, tone]) => (
-              <div key={label} className="text-right">
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd className={`text-lg font-bold tabular-nums ${tone}`}>{value}</dd>
+              <div key={label} className="sm:text-right">
+                <dt className="text-muted-foreground whitespace-nowrap">{label}</dt>
+                <dd className={`text-lg font-semibold tabular-nums ${tone}`}>{value}</dd>
               </div>
             ))}
           </dl>
@@ -438,7 +438,7 @@ export default function FounderPortal({
                     {req.anonymizedCandidates.length > 0 && (
                       <div>
                         <div className="text-xs font-semibold text-foreground/80 flex items-center gap-1.5 mb-2">
-                          <Users className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                          <Users className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
                           Who we found (names hidden until they agree)
                         </div>
                         <ul className="space-y-1.5">
@@ -457,14 +457,14 @@ export default function FounderPortal({
                     {req.confirmedIntros.length > 0 && (
                       <div>
                         <div className="text-xs font-semibold text-foreground/80 flex items-center gap-1.5 mb-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
                           Your meetings
                         </div>
                         <ul className="space-y-1.5">
                           {req.confirmedIntros.map((ci) => (
-                            <li key={ci.id} className="text-xs bg-sky-50 border border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/30 rounded-lg px-3 py-2 space-y-0.5">
-                              <div className="font-semibold text-sky-950 dark:text-sky-100">{ci.displayTitle}</div>
-                              <div className="text-[11px] text-sky-700 dark:text-sky-300">{ci.status} · {ci.date}</div>
+                            <li key={ci.id} className="text-xs bg-muted/40 border rounded-lg px-3 py-2 space-y-0.5">
+                              <div className="font-medium text-foreground">{ci.displayTitle}</div>
+                              <div className="text-[11px] text-muted-foreground">{ci.status} · {ci.date}</div>
                             </li>
                           ))}
                         </ul>

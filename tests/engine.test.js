@@ -135,4 +135,17 @@ describe('founder projection', () => {
     expect(text).not.toMatch(/HARD_DNC|Omar Haddad|AgentFence/);
     expect(view.requests.every((r) => ['R01', 'R04', 'R16'].includes(r.requestId))).toBe(true);
   });
+
+  it('a booked meeting shows only on the request it was made for', () => {
+    const s = base();
+    // What approving an intro to E01 on R01 and booking the meeting leaves behind.
+    s.engagements.push({ 'Engagement ID': 'I99', 'Executive ID': 'E01', 'Portfolio ID': 'P01', Date: '2026-12-20', Status: 'Meeting accepted', Notes: 'Booked' });
+    s.obertQueue.push({ id: 'OB-1', portfolioId: 'P01', requestId: 'R01', executiveId: 'E01', status: 'Meeting Booked', engagementId: 'I99', updatedAt: '2026-12-20T00:00:00Z' });
+    const view = projectFounderView(s, 'P01', makeContext(s, AS_OF));
+    const byId = Object.fromEntries(view.requests.map((r) => [r.requestId, r]));
+    expect(byId.R01.confirmedIntros).toHaveLength(1);
+    expect(byId.R01.meetingsBookedCount).toBe(1);
+    expect(byId.R04.confirmedIntros).toHaveLength(0);
+    expect(byId.R16.confirmedIntros).toHaveLength(0);
+  });
 });

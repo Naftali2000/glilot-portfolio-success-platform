@@ -1,11 +1,12 @@
 import React, { useMemo } from 'react';
-import { Bar, BarChart, CartesianGrid, Cell, Label, LabelList, Pie, PieChart, XAxis, YAxis } from 'recharts';
+import { Label, Pie, PieChart } from 'recharts';
 import { ChevronRight } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table';
 import StatusBadge, { requestStatusTone } from './StatusBadge';
 import KpiStrip from './KpiStrip';
+import { BarList, SplitBarList } from './BarList';
 import { useSortable, SortHead } from './sortable';
 import { countHoldReasons } from './guardrailNames';
 import { matchRequestAgainstNetwork, computeNetworkInsights, makeContext } from '../engine/matchingEngine';
@@ -23,15 +24,9 @@ const statusConfig = {
   review: { label: 'In review', color: 'var(--chart-5)' },
   clarify: { label: 'Needs clarification', color: 'var(--chart-3)' },
   matched: { label: 'Matched', color: 'var(--chart-1)' },
-  done: { label: 'Completed', color: 'oklch(0.5 0.12 163)' }
+  done: { label: 'Completed', color: 'var(--success)' }
 };
 
-const clearedConfig = {
-  cleared: { label: 'Cleared to introduce', color: 'var(--chart-1)' },
-  held: { label: 'Held back', color: 'var(--chart-4)' }
-};
-const holdConfig = { count: { label: 'People held back', color: 'var(--chart-4)' } };
-const demandConfig = { count: { label: 'Executives asking', color: 'var(--chart-3)' } };
 
 const OUTCOME_ORDER = ['Meeting accepted', 'Introduced', 'Replied', 'Sent', 'Exported', 'Pending', 'Not sent', 'Declined'];
 const OUTCOME_COLOR = {
@@ -44,9 +39,7 @@ const OUTCOME_COLOR = {
   'Not sent': 'var(--chart-5)',
   Declined: 'var(--chart-4)'
 };
-const outcomeConfig = { count: { label: 'Intros' } };
 
-const barHeight = (n) => Math.max(90, n * 28 + 16);
 
 function ChartCard({ title, description, children, className }) {
   return (
@@ -141,16 +134,7 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
         </ChartCard>
 
         <ChartCard title="Why people are held back" description={`${heldTotal} hold${heldTotal === 1 ? '' : 's'} across all requests. The rules always win over a high fit score.`}>
-          <ChartContainer config={holdConfig} className="w-full" style={{ height: barHeight(data.holds.length) }}>
-            <BarChart data={data.holds} layout="vertical" margin={{ left: 4, right: 28 }}>
-              <XAxis type="number" hide allowDecimals={false} />
-              <YAxis dataKey="reason" type="category" width={150} tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
-              <ChartTooltip cursor={false} content={<ChartTooltipContent hideIndicator />} />
-              <Bar dataKey="count" fill="var(--color-count)" radius={4} barSize={16}>
-                <LabelList dataKey="count" position="right" className="fill-foreground" fontSize={11} />
-              </Bar>
-            </BarChart>
-          </ChartContainer>
+          <BarList items={data.holds.map((h) => ({ label: h.reason, value: h.count }))} color="var(--color-slate-400)" ariaLabel="Reasons people are held back" />
         </ChartCard>
 
         <ChartCard
@@ -161,16 +145,7 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
           {data.demand.length === 0 ? (
             <p className="text-sm text-muted-foreground py-10 text-center">No unmet demand in the current notes.</p>
           ) : (
-            <ChartContainer config={demandConfig} className="w-full" style={{ height: barHeight(data.demand.length) }}>
-              <BarChart data={data.demand} layout="vertical" margin={{ left: 4, right: 28 }}>
-                <XAxis type="number" hide allowDecimals={false} />
-                <YAxis dataKey="topic" type="category" width={150} tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
-                <ChartTooltip cursor={false} content={<ChartTooltipContent hideIndicator />} />
-                <Bar dataKey="count" fill="var(--color-count)" radius={4} barSize={16}>
-                  <LabelList dataKey="count" position="right" className="fill-foreground" fontSize={11} />
-                </Bar>
-              </BarChart>
-            </ChartContainer>
+            <BarList items={data.demand.map((d) => ({ label: d.topic, value: d.count }))} color="var(--chart-1)" ariaLabel="Unmet demand by topic" />
           )}
           {data.asks.length > 0 && (
             <ul className="mt-3 space-y-2 border-t border-border pt-3">
@@ -189,31 +164,18 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
           description="Executives cleared by every rule versus those held back, summed over each company's requests."
           className="md:col-span-2"
         >
-          <ChartContainer config={clearedConfig} className="h-[300px] w-full">
-            <BarChart data={data.companies} margin={{ top: 8, left: -18, right: 4 }}>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="company" tickLine={false} axisLine={false} interval={0} angle={-35} textAnchor="end" height={64} tick={{ fontSize: 11 }} />
-              <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
-              <ChartTooltip cursor={{ fill: 'var(--muted)' }} content={<ChartTooltipContent />} />
-              <ChartLegend content={<ChartLegendContent />} />
-              <Bar dataKey="cleared" stackId="a" fill="var(--color-cleared)" />
-              <Bar dataKey="held" stackId="a" fill="var(--color-held)" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ChartContainer>
+          <SplitBarList
+            items={data.companies.map((c) => ({ label: c.company, cleared: c.cleared, held: c.held }))}
+            parts={[
+              { key: 'cleared', label: 'Cleared to introduce', short: 'cleared', color: 'var(--chart-1)' },
+              { key: 'held', label: 'Held back', short: 'held', color: 'var(--chart-5)' }
+            ]}
+            ariaLabel="Cleared and held-back executives by company"
+          />
         </ChartCard>
 
         <ChartCard title="Intro outcomes so far" description="From the engagement history, including intros approved here.">
-          <ChartContainer config={outcomeConfig} className="w-full" style={{ height: barHeight(data.outcome.length) }}>
-            <BarChart data={data.outcome} layout="vertical" margin={{ left: 4, right: 28 }}>
-              <XAxis type="number" hide allowDecimals={false} />
-              <YAxis dataKey="status" type="category" width={118} tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
-              <ChartTooltip cursor={false} content={<ChartTooltipContent hideIndicator />} />
-              <Bar dataKey="count" radius={4} barSize={16}>
-                {data.outcome.map((o) => <Cell key={o.status} fill={o.fill} />)}
-                <LabelList dataKey="count" position="right" className="fill-foreground" fontSize={11} />
-              </Bar>
-            </BarChart>
-          </ChartContainer>
+          <BarList items={data.outcome.map((o) => ({ label: o.status, value: o.count, color: o.fill }))} ariaLabel="Intro outcomes" />
         </ChartCard>
       </div>
 
@@ -255,12 +217,12 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
                   <TableCell className="hidden md:table-cell text-muted-foreground">{r['Request Type']}</TableCell>
                   <TableCell><StatusBadge tone={requestStatusTone(r.Status)}>{r.Status}</StatusBadge></TableCell>
                   <TableCell className="hidden lg:table-cell text-muted-foreground">{r.Owner}</TableCell>
-                  <TableCell className="text-right tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">{m.eligible.length}</TableCell>
-                  <TableCell className="hidden sm:table-cell tabular-nums text-rose-700 dark:text-rose-400">{m.blockedRelevant.length}</TableCell>
+                  <TableCell className="text-right tabular-nums font-medium">{m.eligible.length}</TableCell>
+                  <TableCell className="hidden sm:table-cell tabular-nums text-muted-foreground">{m.blockedRelevant.length}</TableCell>
                   <TableCell className="hidden md:table-cell">
                     <div className="flex items-center gap-2 min-w-28">
                       <div className="h-1.5 flex-1 rounded-full bg-muted overflow-hidden">
-                        <div className="h-full rounded-full bg-emerald-500" style={{ width: `${best}%` }} />
+                        <div className="h-full rounded-full bg-chart-1" style={{ width: `${best}%` }} />
                       </div>
                       <span className="text-xs tabular-nums text-muted-foreground w-6 text-right">{best || '–'}</span>
                     </div>

@@ -25,8 +25,7 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
 import StatusBadge, { requestStatusTone } from './StatusBadge';
-import { Bar, BarChart, LabelList, XAxis, YAxis } from 'recharts';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { BarList } from './BarList';
 import { countHoldReasons } from './guardrailNames';
 import { matchRequestAgainstNetwork, buildDeterministicDraft, makeContext } from '../engine/matchingEngine';
 import { api } from '../api';
@@ -52,9 +51,9 @@ function StepLabel({ n, text }) {
 }
 
 export function strengthBand(score) {
-  if (score >= 85) return { label: 'Top match', tone: 'bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-400' };
-  if (score >= 65) return { label: 'Strong fit', tone: 'bg-emerald-400', text: 'text-emerald-700 dark:text-emerald-400' };
-  if (score >= 45) return { label: 'Possible fit', tone: 'bg-sky-500', text: 'text-sky-700 dark:text-sky-400' };
+  if (score >= 85) return { label: 'Top match', tone: 'bg-chart-1', text: 'text-foreground' };
+  if (score >= 65) return { label: 'Strong fit', tone: 'bg-chart-1/75', text: 'text-foreground' };
+  if (score >= 45) return { label: 'Possible fit', tone: 'bg-chart-2', text: 'text-muted-foreground' };
   return { label: 'Weak fit', tone: 'bg-slate-400', text: 'text-muted-foreground' };
 }
 
@@ -77,25 +76,14 @@ function MatchStrength({ score, muted = false, className = '' }) {
   );
 }
 
-const holdChartConfig = { count: { label: 'People', color: 'var(--chart-4)' } };
-
-// Why this request's relevant people are held back, as a small bar chart.
+// Why this request's relevant people are held back, as a ranked list.
 function HoldBreakdown({ blocked }) {
   const data = countHoldReasons(blocked);
   if (!data.length) return null;
   return (
-    <div className="px-4 pt-3 pb-1 border-b border-border">
-      <div className="text-[11px] font-medium text-muted-foreground mb-1">Reasons, by number of people</div>
-      <ChartContainer config={holdChartConfig} className="w-full" style={{ height: Math.max(56, data.length * 30) }}>
-        <BarChart data={data} layout="vertical" margin={{ left: 0, right: 24, top: 0, bottom: 0 }}>
-          <XAxis type="number" hide allowDecimals={false} />
-          <YAxis dataKey="reason" type="category" width={160} tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
-          <ChartTooltip cursor={false} content={<ChartTooltipContent hideIndicator />} />
-          <Bar dataKey="count" fill="var(--color-count)" radius={4} barSize={14} isAnimationActive={false}>
-            <LabelList dataKey="count" position="right" className="fill-foreground" fontSize={11} />
-          </Bar>
-        </BarChart>
-      </ChartContainer>
+    <div className="px-4 py-3 border-b border-border">
+      <div className="text-[11px] font-medium text-muted-foreground mb-2">Reasons, by number of people</div>
+      <BarList items={data.map((d) => ({ label: d.reason, value: d.count }))} color="var(--color-slate-400)" ariaLabel="Reasons people are held back" />
     </div>
   );
 }
@@ -266,13 +254,13 @@ export default function InternalConsole({
   const activeAiAnalysis = currentMatch ? aiAnalysisMap[currentMatch.request['Request ID']] : null;
 
   return (
-    <div className="grid lg:grid-cols-12 gap-5 items-start">
+    <div className="grid xl:grid-cols-[minmax(300px,360px)_minmax(0,1fr)] gap-5 items-start">
       {/* LEFT PANE: Portfolio Request Triage Queue */}
-      <Card className="lg:col-span-4 lg:sticky lg:top-20 gap-0 py-0 overflow-hidden">
+      <Card className="xl:sticky xl:top-20 gap-0 py-0 overflow-hidden min-w-0">
         <div className="p-4 border-b border-border space-y-3 bg-muted/40">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-foreground">
-              Founder Requests ({filteredRequests.length})
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-foreground whitespace-nowrap">
+              Founder requests <span className="font-normal text-muted-foreground tabular-nums">{filteredRequests.length}</span>
             </h2>
             <NativeSelect size="sm" aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <NativeSelectOption value="All">All statuses</NativeSelectOption>
@@ -307,7 +295,7 @@ export default function InternalConsole({
           </div>
         </div>
 
-        <div className="divide-y divide-border max-h-[45vh] lg:max-h-[72vh] overflow-y-auto scrollbar-thin">
+        <div className="divide-y divide-border max-h-[45vh] xl:max-h-[72vh] overflow-y-auto scrollbar-thin">
           {filteredRequests.map((item) => {
             const r = item.request;
             const isSelected = currentMatch?.request['Request ID'] === r['Request ID'];
@@ -319,14 +307,14 @@ export default function InternalConsole({
                   setSelectedReqId(r['Request ID']);
                   setComposerTarget(null);
                   // On phones the detail sits below the list: bring it into view.
-                  if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                  if (typeof window !== 'undefined' && window.innerWidth < 1280) {
                     setTimeout(() => document.getElementById('request-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
                   }
                 }}
                 className={`w-full text-left p-3.5 transition ${
                   isSelected
-                    ? 'bg-accent border-l-4 border-l-emerald-600'
-                    : 'hover:bg-accent/60 border-l-4 border-l-transparent'
+                    ? 'bg-accent border-l-2 border-l-brand'
+                    : 'hover:bg-accent/60 border-l-2 border-l-transparent'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -348,7 +336,7 @@ export default function InternalConsole({
                       {item.eligible.length} cleared
                     </StatusBadge>
                     {item.blockedRelevant.length > 0 && (
-                      <StatusBadge tone="danger">{item.blockedRelevant.length} held back</StatusBadge>
+                      <StatusBadge tone="neutral">{item.blockedRelevant.length} held back</StatusBadge>
                     )}
                   </div>
                 </div>
@@ -359,7 +347,7 @@ export default function InternalConsole({
       </Card>
 
       {/* RIGHT PANE: Match Analysis, Guardrail Inspector & Outreach Composer */}
-      <div id="request-detail" className="lg:col-span-8 space-y-4 scroll-mt-28 min-w-0">
+      <div id="request-detail" className="space-y-4 scroll-mt-28 min-w-0">
         {!currentMatch ? (
           <Card>
             <Empty>
@@ -427,8 +415,8 @@ export default function InternalConsole({
               </div>
 
               {currentMatch.request.Owner === 'Unassigned' && (
-                <Alert className="border-sky-200 bg-sky-50/60 dark:border-sky-500/30 dark:bg-sky-500/10">
-                  <UserCheck className="text-sky-600" />
+                <Alert className="bg-muted/50">
+                  <UserCheck className="text-muted-foreground" />
                   <AlertDescription className="flex flex-wrap items-center justify-between gap-2 text-foreground/80">
                   <span>
                     Suggested owner: <strong>{currentMatch.recommendedOwner}</strong>, who owns the top match&apos;s relationship.
@@ -452,22 +440,22 @@ export default function InternalConsole({
 
               {/* Gemini Strategic Analysis Output */}
               {activeAiAnalysis && (
-                <div className="bg-linear-to-br from-emerald-50 to-slate-50 border border-emerald-200 rounded-xl p-4 space-y-2.5 text-xs">
+                <div className="bg-muted/40 border rounded-xl p-4 space-y-2.5 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold text-emerald-900 flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4 text-emerald-600" />
+                    <span className="font-semibold text-foreground flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4 text-brand" />
                       AI summary
                     </span>
                     <span className="text-[11px] text-muted-foreground">{activeAiAnalysis.source}</span>
                   </div>
                   <p className="text-foreground/90 leading-relaxed">{activeAiAnalysis.executiveSummary}</p>
                   {activeAiAnalysis.strategicWarning && (
-                    <div className="bg-card/90 border border-amber-200 rounded-lg px-3 py-2 text-amber-900 dark:border-amber-500/30 dark:text-amber-200">
+                    <div className="bg-card border border-l-2 border-l-amber-500 rounded-lg px-3 py-2 text-foreground/90">
                       <strong>Watch out:</strong> {activeAiAnalysis.strategicWarning}
                     </div>
                   )}
                   {activeAiAnalysis.intakeQuality?.missingDetails?.length > 0 && (
-                    <div className="bg-card/90 border border-sky-200 rounded-lg px-3 py-2 text-sky-900 dark:border-sky-500/30 dark:text-sky-200">
+                    <div className="bg-card border rounded-lg px-3 py-2 text-foreground/90">
                       <strong>Questions to ask the founder:</strong>
                       <ul className="list-disc list-inside mt-1 space-y-0.5">
                         {activeAiAnalysis.intakeQuality.missingDetails.map((q, idx) => (
@@ -485,7 +473,7 @@ export default function InternalConsole({
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
                   <StepBadge n={2} />
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                  <ShieldCheck className="w-4 h-4 text-muted-foreground" />
                   Who we can introduce ({currentMatch.eligible.length})
                 </h3>
                 <span className="text-[11px] text-muted-foreground">
@@ -532,7 +520,7 @@ export default function InternalConsole({
 
                         <div className="flex items-center gap-3 w-full sm:w-auto">
                           <MatchStrength score={m.score} className="flex-1 sm:w-40 sm:flex-none" />
-                          <Button type="button" size="sm" onClick={() => openComposer(m)} className="bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500">
+                          <Button type="button" size="sm" onClick={() => openComposer(m)}>
                             <Send />
                             Draft outreach
                           </Button>
@@ -547,11 +535,11 @@ export default function InternalConsole({
                               key={i}
                               className={`text-xs rounded-lg px-3 py-1.5 flex items-start gap-2 ${
                                 g.severity === 'CAUTION'
-                                  ? 'bg-amber-50 border border-amber-200 text-amber-900 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-200'
-                                  : 'bg-sky-50 border border-sky-200 text-sky-900 dark:bg-sky-500/10 dark:border-sky-500/30 dark:text-sky-200'
+                                  ? 'bg-card border border-l-2 border-l-amber-500 text-foreground/90'
+                                  : 'bg-card border text-foreground/80'
                               }`}
                             >
-                              <span className="font-bold shrink-0">[{g.label}]</span>
+                              <span className="font-medium shrink-0">{g.label}</span>
                               <span>
                                 {g.reason}{' '}
                                 <span className="font-mono text-[10px] opacity-75">({g.citation})</span>
@@ -570,7 +558,7 @@ export default function InternalConsole({
                           Latest note ({m.latestNote['Note ID']}, {m.latestNote.Date}): &ldquo;{m.latestNote.Notes}&rdquo;
                         </div>
                         {aiCard && (
-                          <div className="pt-1.5 border-t border-border text-emerald-900 dark:text-emerald-300">
+                          <div className="pt-1.5 border-t border-border text-foreground/90">
                             <strong>AI suggested angle ({aiCard.fitVerdict}):</strong> {aiCard.recommendedAngle}
                           </div>
                         )}
@@ -624,14 +612,14 @@ export default function InternalConsole({
 
             {/* GUARDRAIL AUDIT LOG (SUPPRESSED / BLOCKED EXECUTIVES) */}
             {currentMatch.blockedRelevant.length > 0 && (
-              <Card className="gap-0 py-0 overflow-hidden border-rose-200 dark:border-rose-500/30">
-                <div className="bg-rose-50/80 dark:bg-rose-500/10 px-4 py-3 border-b border-rose-200 dark:border-rose-500/30 flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-rose-900 dark:text-rose-200 flex items-center gap-1.5">
+              <Card className="gap-0 py-0 overflow-hidden">
+                <div className="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
                     <StepBadge n={3} />
-                    <ShieldAlert className="w-4 h-4 text-rose-600" />
+                    <ShieldAlert className="w-4 h-4 text-muted-foreground" />
                     Held back, and why ({currentMatch.blockedRelevant.length})
                   </h3>
-                  <span className="text-[11px] text-rose-700 dark:text-rose-300">
+                  <span className="text-[11px] text-muted-foreground">
                     These rules always win over a high fit score
                   </span>
                 </div>
@@ -653,7 +641,7 @@ export default function InternalConsole({
                         {m.guardrails
                           .filter((g) => g.severity === 'BLOCK')
                           .map((g, idx) => (
-                            <div key={idx} className="text-rose-800 dark:text-rose-300 flex flex-col sm:flex-row items-start gap-1 sm:gap-1.5">
+                            <div key={idx} className="text-foreground/80 flex flex-col sm:flex-row items-start gap-1 sm:gap-1.5">
                               <StatusBadge tone="danger" className="shrink-0 whitespace-normal text-left h-auto max-w-full">{g.label}</StatusBadge>
                               <span>
                                 {g.reason}{' '}
@@ -674,12 +662,12 @@ export default function InternalConsole({
                 <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle className="flex items-center gap-1.5">
-                      <Sparkles className="size-4 text-emerald-600" />
+                      <Sparkles className="size-4 text-brand" />
                       Outreach to {composerTarget.executive.Name}
                     </DialogTitle>
                     <DialogDescription>
                       From {composerTarget.executive['Relationship Owner']} to {composerTarget.executive.Name} ({composerTarget.executive.Company}).
-                      Edit anything before you approve. <span className="text-emerald-700 dark:text-emerald-400 font-medium">{draftSource}</span>
+                      Edit anything before you approve. <span className="text-foreground font-medium">{draftSource}</span>
                     </DialogDescription>
                   </DialogHeader>
 
@@ -764,7 +752,7 @@ export default function InternalConsole({
                       type="button"
                       onClick={handleApproveToObert}
                       disabled={!draftData || draftLoading}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                      className=""
                     >
                       <CheckCircle2 />
                       {isOwner ? 'Approve and queue for Obert' : `Send to ${composerTarget.executive['Relationship Owner']} for approval`}

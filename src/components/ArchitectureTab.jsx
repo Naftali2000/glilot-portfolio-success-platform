@@ -6,38 +6,38 @@ export default function ArchitectureTab({ tokenStats, storageMode, aiConfigured,
     <div className="space-y-5">
       <div className="bg-card rounded-xl border border-border p-6 shadow-xs space-y-3">
         <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-          <Layers className="w-5 h-5 text-emerald-600" />
+          <Layers className="w-5 h-5 text-muted-foreground" />
           System Architecture, Security &amp; Operating Economics
         </h2>
         <p className="text-xs text-muted-foreground leading-relaxed max-w-4xl">
           Designed around one core VC operational truth: <strong>Glilot&apos;s CISO &amp; executive advisory network is a high-trust moat.</strong> One duplicate pitch or ignored Do-Not-Contact request burns relationship capital. Therefore, this platform splits the work in two. <strong>AI reads</strong> each meeting note once into structured signals (contact status, hold dates, topics, budget, incumbents) and drafts outreach. <strong>Code decides</strong>: every guardrail reads only those signals plus the engagement history, is evaluated against an "as of" date, and is checked again on the server before anything is approved. The AI can never override a block.
         </p>
 
-        <div className="grid md:grid-cols-4 gap-3 pt-2 text-xs">
+        <div className="grid sm:grid-cols-2 2xl:grid-cols-4 gap-3 pt-2 text-xs">
           <div className="bg-muted/50 border border-border rounded-xl p-3.5 space-y-1">
             <div className="font-bold text-foreground">1. Data Ingestion</div>
             <p className="text-muted-foreground">Excel upload or note entry today (Affinity sync in production) + founder intake. Stored server-side in Upstash Redis.</p>
           </div>
-          <div className="bg-rose-50/60 border border-rose-200 rounded-xl p-3.5 space-y-1">
-            <div className="font-bold text-rose-900">2. AI note reader → rules</div>
-            <p className="text-rose-800">Notes become signals (cached by note hash, read once). Rules: do-not-contact, dated holds, incumbent locks, duplicates, stale pendings, wrong-topic.</p>
+          <div className="bg-muted/50 border border-border rounded-xl p-3.5 space-y-1">
+            <div className="font-bold text-foreground">2. AI note reader → rules</div>
+            <p className="text-muted-foreground">Notes become signals (cached by note hash, read once). Rules: do-not-contact, dated holds, incumbent locks, duplicates, stale pendings, wrong-topic.</p>
           </div>
-          <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1">
-            <div className="font-bold text-emerald-900">3. Tiered Gemini AI</div>
-            <p className="text-emerald-800">Server-built prompts on <code>gemini-3.5-flash-lite</code> (fallback <code>gemini-3.8-flash</code>) for note reading, synthesis and drafts. Rule-based fallback if AI is off.</p>
+          <div className="bg-muted/50 border border-border rounded-xl p-3.5 space-y-1">
+            <div className="font-bold text-foreground">3. Tiered Gemini AI</div>
+            <p className="text-muted-foreground">Server-built prompts on <code>gemini-3.5-flash-lite</code> (fallback <code>gemini-3.8-flash</code>) for note reading, synthesis and drafts. Rule-based fallback if AI is off.</p>
           </div>
-          <div className="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 space-y-1">
-            <div className="font-bold text-sky-900">4. Approval → Obert</div>
-            <p className="text-sky-800">Only the relationship owner approves. Idempotent Obert payload, engagement row written back, outcome callbacks update the founder view.</p>
+          <div className="bg-muted/50 border border-border rounded-xl p-3.5 space-y-1">
+            <div className="font-bold text-foreground">4. Approval → Obert</div>
+            <p className="text-muted-foreground">Only the relationship owner approves. Idempotent Obert payload, engagement row written back, outcome callbacks update the founder view.</p>
           </div>
         </div>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-5">
+      <div className="grid lg:grid-cols-2 gap-5 items-start">
         {/* Security & RBAC */}
         <div className="bg-card rounded-xl border border-border p-5 shadow-xs space-y-3 text-xs">
           <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-            <Lock className="w-4 h-4 text-sky-600" />
+            <Lock className="w-4 h-4 text-muted-foreground" />
             Security, Privacy &amp; Access Control (RBAC)
           </h3>
           <ul className="space-y-2 text-foreground/80 list-disc list-inside">
@@ -54,7 +54,7 @@ export default function ArchitectureTab({ tokenStats, storageMode, aiConfigured,
         {/* Token Cost Economics */}
         <div className="bg-card rounded-xl border border-border p-5 shadow-xs space-y-3 text-xs">
           <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-            <DollarSign className="w-4 h-4 text-emerald-600" />
+            <DollarSign className="w-4 h-4 text-muted-foreground" />
             Scalability &amp; Operating Cost Model
           </h3>
           <div className="bg-muted/50 border border-border rounded-lg p-3 space-y-1">
@@ -74,7 +74,7 @@ export default function ArchitectureTab({ tokenStats, storageMode, aiConfigured,
         {/* Integrations */}
         <div className="bg-card rounded-xl border border-border p-5 shadow-xs space-y-3 text-xs">
           <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-            <GitBranch className="w-4 h-4 text-indigo-600" />
+            <GitBranch className="w-4 h-4 text-muted-foreground" />
             Production Integration Blueprint
           </h3>
           <ul className="space-y-1.5 text-foreground/80 list-disc list-inside">
@@ -87,7 +87,7 @@ export default function ArchitectureTab({ tokenStats, storageMode, aiConfigured,
         {/* KPIs & Honest Limitations */}
         <div className="bg-card rounded-xl border border-border p-5 shadow-xs space-y-3 text-xs">
           <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-            <BarChart3 className="w-4 h-4 text-amber-600" />
+            <BarChart3 className="w-4 h-4 text-muted-foreground" />
             Success Metrics &amp; Honest Limitations
           </h3>
           <ul className="space-y-1.5 text-foreground/80 list-disc list-inside">
@@ -97,10 +97,10 @@ export default function ArchitectureTab({ tokenStats, storageMode, aiConfigured,
         </div>
       </div>
 
-      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-950 flex items-start gap-2.5">
-        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+      <div className="bg-card border rounded-xl p-4 text-xs text-foreground/85 flex items-start gap-2.5">
+        <AlertTriangle className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
         <div>
-          <strong>Covered by the automated test suite (42 tests, run on every change):</strong> Hard DNC (E07), Reorg Hold (E26), Non-Commercial Only (E28), Educational-Only (E08), Cloud Pitch Opt-Out (E16), Job-Change Reset (E09), Temporal Re-Opening post-audit (E13), Incumbent Lock on Buying vs Educational Openness (E20 on R01 vs R04), Scope Disambiguation (E12 → AgentProof not AgentFence; E15 → DataAtlas not DataHarbor; E23 Blocked on AgentFence yet Open on AgentProof), Unmet Portfolio Whitespace (E29), stale pending intros (E04, E19), holds that expire with the as-of date (E03, E26), reworded notes, and the server's permission checks.
+          <strong>Covered by the automated test suite (48 tests, run on every change):</strong> Hard DNC (E07), Reorg Hold (E26), Non-Commercial Only (E28), Educational-Only (E08), Cloud Pitch Opt-Out (E16), Job-Change Reset (E09), Temporal Re-Opening post-audit (E13), Incumbent Lock on Buying vs Educational Openness (E20 on R01 vs R04), Scope Disambiguation (E12 → AgentProof not AgentFence; E15 → DataAtlas not DataHarbor; E23 Blocked on AgentFence yet Open on AgentProof), Unmet Portfolio Whitespace (E29), stale pending intros (E04, E19), holds that expire with the as-of date (E03, E26), reworded notes, and the server's permission checks.
         </div>
       </div>
     </div>

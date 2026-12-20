@@ -148,7 +148,7 @@ export default function App() {
   );
 
   const body = (
-    <main className={`${isInternal ? '' : 'max-w-7xl mx-auto'} w-full px-3 sm:px-6 py-4 sm:py-6 flex-1 space-y-5`}>
+    <main className={`${isInternal ? 'max-w-[1400px]' : 'max-w-7xl mx-auto'} w-full px-4 sm:px-8 py-5 sm:py-7 flex-1 space-y-6`}>
       {readingNotes && (
         <Alert>
           <Loader2 className="animate-spin" />
@@ -191,7 +191,7 @@ export default function App() {
         state && (
           <>
             <div className="space-y-1">
-              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">{section.label}</h1>
+              <h1 className="text-lg sm:text-xl font-semibold tracking-tight">{section.label}</h1>
               <p className="text-sm text-muted-foreground max-w-3xl">{section.purpose}</p>
             </div>
 
@@ -219,6 +219,7 @@ export default function App() {
                 user={user}
                 onDecide={(obertId, decision) => act(decision, { obertId })}
                 onUpdateObertStatus={(obertId, status) => act('obertStatus', { obertId, status })}
+                onGoToTriage={() => setInternalTab('triage')}
               />
             )}
             {internalTab === 'datalab' && (
@@ -249,7 +250,7 @@ export default function App() {
 
   if (!isInternal) {
     return (
-      <div className="min-h-screen flex flex-col bg-muted/50">
+      <div className="min-h-screen flex flex-col bg-background">
         {topNav}
         {body}
         <Toaster theme={theme} position="bottom-right" richColors closeButton />
@@ -261,7 +262,7 @@ export default function App() {
   return (
     <SidebarProvider>
       <AppSidebar sections={SECTIONS} active={internalTab} onSelect={setInternalTab} user={user} onSignOut={handleSignOut} />
-      <SidebarInset className="bg-muted/50 min-w-0">
+      <SidebarInset className="bg-background min-w-0 md:border md:border-sidebar-border md:shadow-none">
         {topNav}
         {body}
         {footer}

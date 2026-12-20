@@ -44,7 +44,7 @@ Password for all: `glilot-demo` (the login page also has one-click buttons).
 
 ```bash
 npm install
-npm test          # 44 tests: every planted trap, reworded notes, expiring holds, permissions
+npm test          # 48 tests: every planted trap, reworded notes, expiring holds, permissions
 npx vercel dev    # app + API (storage falls back to memory without Upstash)
 ```
 

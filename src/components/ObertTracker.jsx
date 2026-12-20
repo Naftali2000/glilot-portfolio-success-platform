@@ -36,7 +36,7 @@ function obertTone(st) {
 
 const STATUS_FLOW = ['Queued', 'Sent', 'Replied', 'Meeting Booked', 'Declined'];
 
-export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObertStatus }) {
+export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObertStatus, onGoToTriage }) {
   const [expandedPayloadId, setExpandedPayloadId] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const { sorted, sort, toggle } = useSortable(obertQueue, OBERT_GETTERS, { key: 'updated', dir: 'desc' });
@@ -85,7 +85,7 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
                     </StatusBadge>
                     {item.status === 'Awaiting approval' && user.partner === item.relationshipOwner && (
                       <>
-                        <Button type="button" size="sm" onClick={() => run(() => onDecide(item.id, 'approve'))} className="bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500">
+                        <Button type="button" size="sm" onClick={() => run(() => onDecide(item.id, 'approve'))}>
                           Approve
                         </Button>
                         <Button type="button" size="sm" variant="outline" onClick={() => run(() => onDecide(item.id, 'reject'))}>
@@ -114,9 +114,9 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
                         value={st}
                         className={
                           st === 'Meeting Booked'
-                            ? 'data-[state=on]:bg-emerald-600 data-[state=on]:text-white'
+                            ? 'data-[state=on]:bg-primary data-[state=on]:text-primary-foreground'
                             : st === 'Declined'
-                            ? 'data-[state=on]:bg-rose-600 data-[state=on]:text-white'
+                            ? 'data-[state=on]:bg-muted data-[state=on]:text-foreground'
                             : 'data-[state=on]:bg-primary data-[state=on]:text-primary-foreground'
                         }
                       >
@@ -192,11 +192,20 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon"><Send /></EmptyMedia>
-              <EmptyTitle>Nothing queued yet</EmptyTitle>
+              <EmptyTitle>No intros drafted yet</EmptyTitle>
               <EmptyDescription>
-                Open <strong>Requests &amp; matching</strong>, pick a cleared executive and choose <strong>Draft outreach</strong>. Approved intros land here.
+                This queue fills as the team works. Every intro drafted in <strong>Requests &amp; matching</strong> waits here for the
+                partner who owns the relationship, then goes out through Obert.
               </EmptyDescription>
             </EmptyHeader>
+            <ol className="text-left text-xs text-muted-foreground space-y-1 list-decimal list-inside max-w-sm">
+              <li>As <strong className="text-foreground font-medium">Partner B</strong>, open <span className="font-mono">R01</span> and draft an intro to <span className="font-mono">E01</span>.</li>
+              <li>Sign in as <strong className="text-foreground font-medium">Partner A</strong>, who owns that relationship, and approve it.</li>
+              <li>Mark the reply <strong className="text-foreground font-medium">Meeting Booked</strong>. AccessPilot now sees the name.</li>
+            </ol>
+            {onGoToTriage && (
+              <Button type="button" variant="outline" size="sm" onClick={onGoToTriage}>Open Requests &amp; matching</Button>
+            )}
           </Empty>
         </Card>
       ) : (

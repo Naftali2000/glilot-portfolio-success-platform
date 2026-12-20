@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Cpu, RotateCcw, LogOut, CalendarDays } from 'lucide-react';
+import { RotateCcw, LogOut, CalendarDays } from 'lucide-react';
 import { GlilotMark } from './GlilotLogo';
 
 export function BrandMark({ className = 'size-8' }) {
@@ -18,7 +18,7 @@ export function BrandMark({ className = 'size-8' }) {
 export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, tokenStats, onSignOut, onResetData, title, storageMode, aiConfigured, withSidebar }) {
   const isFounder = user.role === 'founder';
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70 pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75 pt-[env(safe-area-inset-top)] md:rounded-t-xl">
       <div className={`${withSidebar ? '' : 'max-w-7xl mx-auto'} h-14 px-3 sm:px-5 flex items-center gap-2 sm:gap-3`}>
         {withSidebar ? (
           <>
@@ -31,14 +31,14 @@ export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, toke
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold truncate">{title}</div>
           {isFounder && <div className="text-[11px] text-muted-foreground truncate">Glilot+ founder portal · {user.name}</div>}
-          {storageMode === 'memory' && <div className="text-[11px] text-amber-600 truncate">Demo storage off: edits reset on redeploy</div>}
+          {storageMode === 'memory' && <div className="text-[11px] text-amber-700 truncate">Demo storage off: edits reset on redeploy</div>}
         </div>
 
         <label
           title="Every hold, follow-up and stale-intro rule is evaluated as of this date"
-          className="flex items-center gap-1.5 rounded-md border border-input bg-card px-2 h-8 text-xs shadow-xs"
+          className={`${isFounder ? 'hidden sm:flex' : 'flex'} items-center gap-1.5 rounded-md border border-input bg-card px-2 h-8 text-xs shadow-xs`}
         >
-          <CalendarDays className="size-3.5 text-emerald-600" aria-hidden="true" />
+          <CalendarDays className="size-3.5 text-muted-foreground" aria-hidden="true" />
           <span className="hidden md:inline text-muted-foreground">As of</span>
           <input
             type="date"
@@ -52,9 +52,9 @@ export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, toke
         {!isFounder && (
           <div
             title="AI calls made in this browser session and their estimated paid-tier cost"
-            className="hidden xl:flex items-center gap-1.5 rounded-md border border-border bg-muted/50 px-2.5 h-8 text-[11px] text-muted-foreground"
+            className="hidden xl:flex items-center gap-1.5 px-1.5 h-8 text-xs text-muted-foreground"
           >
-            <Cpu className="size-3.5 text-emerald-600" aria-hidden="true" />
+            <span className={`size-1.5 rounded-full ${aiConfigured ? 'bg-emerald-500' : 'bg-slate-400'}`} aria-hidden="true" />
             {aiConfigured === undefined
               ? 'Loading…'
               : !aiConfigured

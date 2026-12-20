@@ -1,5 +1,7 @@
 import React from 'react';
-import { LogOut, ShieldCheck } from 'lucide-react';
+import { LogOut } from 'lucide-react';
+
+const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 import {
   Sidebar,
   SidebarContent,
@@ -28,7 +30,7 @@ export default function AppSidebar({ sections, active, onSelect, user, onSignOut
   const groups = [...new Set(sections.map((s) => s.group))];
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -46,7 +48,7 @@ export default function AppSidebar({ sections, active, onSelect, user, onSignOut
       <SidebarContent>
         {groups.map((g) => (
           <SidebarGroup key={g}>
-            <SidebarGroupLabel className="text-sidebar-foreground/50">{g}</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-sidebar-foreground/45 font-normal">{g}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {sections
@@ -59,13 +61,13 @@ export default function AppSidebar({ sections, active, onSelect, user, onSignOut
                           isActive={active === s.id}
                           onClick={() => go(s.id)}
                           tooltip={s.label}
-                          className="h-9 data-[active=true]:text-white data-[active=true]:[&>svg]:text-emerald-400"
+                          className="h-8 text-sidebar-foreground/80 data-[active=true]:text-sidebar-accent-foreground data-[active=true]:[&>svg]:text-brand"
                         >
                           <Icon />
                           <span>{s.label}</span>
                         </SidebarMenuButton>
                         {s.count !== undefined && (
-                          <SidebarMenuBadge className={s.alert ? 'bg-amber-500/90 text-white' : 'text-sidebar-foreground/70'}>
+                          <SidebarMenuBadge className={s.alert ? 'bg-brand text-brand-foreground' : 'text-sidebar-foreground/50 font-normal'}>
                             {s.count}
                           </SidebarMenuBadge>
                         )}
@@ -82,8 +84,8 @@ export default function AppSidebar({ sections, active, onSelect, user, onSignOut
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" onClick={onSignOut} tooltip="Switch account">
-              <div className="size-8 shrink-0 rounded-lg bg-sidebar-accent flex items-center justify-center">
-                <ShieldCheck className="size-4 text-emerald-400" aria-hidden="true" />
+              <div className="size-8 shrink-0 rounded-full bg-sidebar-accent flex items-center justify-center text-xs font-medium text-sidebar-accent-foreground" aria-hidden="true">
+                {initials(user.name)}
               </div>
               <div className="grid flex-1 text-left leading-tight">
                 <span className="truncate text-sm font-medium">{user.name}</span>

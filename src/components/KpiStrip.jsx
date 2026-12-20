@@ -21,31 +21,45 @@ export default function KpiStrip({ state, user, asOf, onGo }) {
     };
   }, [state, user, asOf]);
 
+  // Numbers stay neutral. A small dot marks only what needs someone to act:
+  // amber for "do this soon", brick for "already late".
   const tiles = [
-    { label: 'Open requests', value: k.open, icon: Inbox, tab: 'triage', tone: 'text-foreground' },
-    { label: 'Cleared matches', value: k.cleared, icon: ShieldCheck, tab: 'triage', tone: 'text-emerald-600' },
-    { label: user.partner === 'Admin' ? 'Awaiting approval' : 'Need your approval', value: k.approvals, icon: UserCheck, tab: 'obert', tone: k.approvals ? 'text-amber-600' : 'text-foreground' },
-    { label: 'Overdue follow-ups', value: k.overdue, icon: AlarmClock, tab: 'insights', tone: k.overdue ? 'text-rose-600' : 'text-foreground' },
-    { label: 'Intros to chase', value: k.chase, icon: Hourglass, tab: 'insights', tone: k.chase ? 'text-amber-600' : 'text-foreground' }
+    { label: 'Open requests', value: k.open, icon: Inbox, tab: 'triage' },
+    { label: 'Cleared matches', value: k.cleared, icon: ShieldCheck, tab: 'triage' },
+    { label: user.partner === 'Admin' ? 'Awaiting approval' : 'Need your approval', value: k.approvals, icon: UserCheck, tab: 'obert', flag: k.approvals ? 'todo' : null },
+    { label: 'Overdue follow-ups', value: k.overdue, icon: AlarmClock, tab: 'insights', flag: k.overdue ? 'late' : null },
+    { label: 'Intros to chase', value: k.chase, icon: Hourglass, tab: 'insights', flag: k.chase ? 'todo' : null }
   ];
+  const FLAG = {
+    todo: { dot: 'bg-amber-500', text: 'Needs action' },
+    late: { dot: 'bg-rose-500', text: 'Overdue' }
+  };
 
   return (
-    <section aria-label="Today at a glance" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+    <section aria-label="Today at a glance" className="grid grid-cols-2 lg:grid-cols-5 gap-px rounded-xl border bg-border overflow-hidden shadow-xs">
       {tiles.map((t) => {
         const Icon = t.icon;
+        const f = t.flag && FLAG[t.flag];
         return (
           <button
             key={t.label}
             type="button"
-            data-slot="card"
             onClick={() => onGo(t.tab)}
-            className="group flex flex-col gap-1 last:col-span-2 sm:last:col-span-1 rounded-xl border bg-card text-card-foreground shadow-sm py-3 px-4 text-left hover:border-input hover:shadow-md transition outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="group flex flex-col gap-1.5 bg-card last:col-span-2 lg:last:col-span-1 py-3.5 px-4 text-left hover:bg-muted transition-colors outline-none focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
-            <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
-              {t.label}
-              <Icon className="w-3.5 h-3.5 text-slate-400 group-hover:text-muted-foreground" aria-hidden="true" />
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{t.label}</span>
             </div>
-            <div className={`text-2xl font-semibold tabular-nums ${t.tone}`}>{t.value}</div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-semibold tracking-tight tabular-nums">{t.value}</span>
+              {f && (
+                <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                  <span className={`size-1.5 rounded-full ${f.dot}`} aria-hidden="true" />
+                  {f.text}
+                </span>
+              )}
+            </div>
           </button>
         );
       })}
