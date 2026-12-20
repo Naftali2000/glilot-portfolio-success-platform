@@ -296,6 +296,9 @@ export default function InternalConsole({
         </div>
 
         <div className="divide-y divide-border max-h-[45vh] xl:max-h-[72vh] overflow-y-auto scrollbar-thin">
+          {filteredRequests.length === 0 && (
+            <p className="p-4 text-sm text-muted-foreground">No requests match. Clear the search or pick another status.</p>
+          )}
           {filteredRequests.map((item) => {
             const r = item.request;
             const isSelected = currentMatch?.request['Request ID'] === r['Request ID'];

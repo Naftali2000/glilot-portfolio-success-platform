@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import seed from '../server/seed.js';
 import { makeContext, matchRequestAgainstNetwork, computeNetworkInsights, projectFounderView } from '../src/engine/matchingEngine.js';
-import { noteHash } from '../src/engine/signals.js';
+import { noteHash, normalizeSignals, extractSignalsHeuristic, guardOverbroadTopics, TOPIC_KEYS } from '../src/engine/signals.js';
 
 const AS_OF = '2026-12-20';
 const base = () => JSON.parse(JSON.stringify({ ...seed, obertQueue: [] }));
@@ -147,5 +147,23 @@ describe('founder projection', () => {
     expect(byId.R01.meetingsBookedCount).toBe(1);
     expect(byId.R04.confirmedIntros).toHaveLength(0);
     expect(byId.R16.confirmedIntros).toHaveLength(0);
+  });
+});
+
+describe('over-broad AI topic holds', () => {
+  it('a "no cloud tools" note holds E16 on cloud only, even if the AI lists every topic', () => {
+    const s = JSON.parse(JSON.stringify({ ...seed, obertQueue: [] }));
+    const note = s.meetingNotes.find((n) => n['Executive ID'] === 'E16' && /cloud tools/.test(n.Notes));
+    // What the AI reader actually stored on the live site: every topic restricted.
+    const ai = normalizeSignals({ contactStatus: 'open', holdUntil: '2027-01-01', holdTopics: TOPIC_KEYS, restrictedTopics: TOPIC_KEYS }, 'ai');
+    s.noteSignals = { [noteHash(note)]: guardOverbroadTopics(ai, extractSignalsHeuristic(note)) };
+    expect(codes(run(s, 'R12'), 'E16')).toContain('TOPIC_HOLD');
+    const onR01 = ev(run(s, 'R01'), 'E16');
+    expect(onR01 ? onR01.guardrails.map((g) => g.code) : []).not.toContain('TOPIC_HOLD');
+  });
+
+  it('leaves a narrow AI hold alone', () => {
+    const ai = normalizeSignals({ holdUntil: '2027-02-01', holdTopics: ['cloud_runtime'] }, 'ai');
+    expect(guardOverbroadTopics(ai, normalizeSignals({}, 'heuristic'))).toBe(ai);
   });
 });

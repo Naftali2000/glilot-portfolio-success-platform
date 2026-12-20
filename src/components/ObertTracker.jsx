@@ -150,7 +150,7 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
                   className="text-muted-foreground"
                 >
                   <Code2 />
-                  {expandedPayloadId === item.id ? 'Hide Obert payload' : 'Show Obert payload'}
+                  {expandedPayloadId === item.id ? 'Hide Obert payload' : item.status === 'Awaiting approval' ? 'Preview Obert payload (sent on approval)' : 'Show Obert payload'}
                 </Button>
               </div>
 

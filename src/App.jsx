@@ -220,6 +220,7 @@ export default function App() {
                 onDecide={(obertId, decision) => act(decision, { obertId })}
                 onUpdateObertStatus={(obertId, status) => act('obertStatus', { obertId, status })}
                 onGoToTriage={() => setInternalTab('triage')}
+                canReplace={user.partner === 'Admin'}
               />
             )}
             {internalTab === 'datalab' && (
@@ -230,6 +231,7 @@ export default function App() {
                 onAddMeetingNote={(note) => act('addNote', note)}
                 onReplaceDataset={(dataset) => act('replaceDataset', { dataset })}
                 onGoToTriage={() => setInternalTab('triage')}
+                canReplace={user.partner === 'Admin'}
               />
             )}
             {internalTab === 'insights' && <NetworkInsights state={state} asOf={asOf} />}

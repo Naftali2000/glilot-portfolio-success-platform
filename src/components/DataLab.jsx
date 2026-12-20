@@ -16,7 +16,7 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { parseGlilotWorkbook, exportStateToWorkbook } from '../engine/excelParser';
 
-export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetingNote, onReplaceDataset, onGoToTriage }) {
+export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetingNote, onReplaceDataset, onGoToTriage, canReplace = true }) {
   const [selectedExecId, setSelectedExecId] = useState(state.executives[6]?.['Executive ID'] || 'E07');
   const [noteDate, setNoteDate] = useState(new Date().toISOString().slice(0, 10));
   const [busy, setBusy] = useState(false);
@@ -100,13 +100,17 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
               <Download />
               Download current .xlsx
             </Button>
-            <Button asChild size="sm">
-              <label className="cursor-pointer">
-                <Upload />
-                Upload a changed .xlsx
-                <input type="file" accept=".xlsx,.xls" onChange={handleFileUpload} className="sr-only" />
-              </label>
-            </Button>
+            {canReplace ? (
+              <Button asChild size="sm">
+                <label className="cursor-pointer">
+                  <Upload />
+                  Upload a changed .xlsx
+                  <input type="file" accept=".xlsx,.xls" onChange={handleFileUpload} className="sr-only" />
+                </label>
+              </Button>
+            ) : (
+              <span className="text-xs text-muted-foreground">Only the Value Creation Lead can upload a whole workbook. You can add meeting notes below.</span>
+            )}
           </div>
         </div>
 

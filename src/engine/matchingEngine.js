@@ -590,9 +590,9 @@ export function buildDeterministicIntakeReview(company, requestType, desiredTimi
   const finalScore = Math.min(98, score);
   return {
     clarityScore: finalScore,
-    verdict: finalScore >= 80 ? 'Ready to Submit' : 'Could Be Sharper',
+    verdict: finalScore >= 80 ? 'Ready to send' : 'Could be clearer',
     strengths: strengths.length ? strengths : ['Request type selected'],
-    suggestions: suggestions.length ? suggestions : ['Looks crisp — ready for Glilot Value Creation triage!'],
+    suggestions: suggestions.length ? suggestions : ['Clear enough to send. The Glilot team can start matching it.'],
     improvedDraft:
       suggestions.length === 0
         ? details

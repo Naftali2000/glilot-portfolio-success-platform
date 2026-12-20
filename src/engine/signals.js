@@ -75,6 +75,26 @@ export function normalizeSignals(raw, source = 'ai') {
   };
 }
 
+// A topic-specific hold that covers most of the portfolio is not topic-specific:
+// it is the model reading a broad word ("cloud tools", "security products") as
+// every topic. Full no-contact requests are carried by contactStatus or an empty
+// holdTopics list, never by listing every topic. So when an AI reading puts more
+// than half of all topics under a hold or restriction, keep the rule-based
+// reader's topics for that note instead.
+const OVERBROAD = Math.ceil(TOPIC_KEYS.length / 2);
+export function guardOverbroadTopics(aiSig, heuristicSig) {
+  if (!aiSig || aiSig.source !== 'ai') return aiSig;
+  const out = { ...aiSig };
+  let changed = false;
+  for (const field of ['holdTopics', 'restrictedTopics']) {
+    if ((out[field] || []).length > OVERBROAD) {
+      out[field] = heuristicSig?.[field] || [];
+      changed = true;
+    }
+  }
+  return changed ? { ...out, guarded: true } : aiSig;
+}
+
 // Stable cache key for a note's extraction.
 export function noteHash(note) {
   const str = `${EXTRACTOR_VERSION}|${note['Executive ID']}|${note.Date}|${note.Notes}`;

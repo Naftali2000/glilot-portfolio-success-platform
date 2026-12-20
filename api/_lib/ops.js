@@ -4,7 +4,7 @@
 
 import { loadState, saveState, loadSignals, saveSignals, getFlag, setFlag } from './store.js';
 import { aiConfigured, extractSignalsAI, overDailyCap } from './ai.js';
-import { noteHash, extractSignalsHeuristic } from '../../src/engine/signals.js';
+import { noteHash, extractSignalsHeuristic, guardOverbroadTopics } from '../../src/engine/signals.js';
 import { makeContext, matchRequestAgainstNetwork } from '../../src/engine/matchingEngine.js';
 
 export function readJson(req) {
@@ -73,7 +73,7 @@ export async function loadWithSignals({ refresh = true } = {}) {
   const noteSignals = {};
   for (const n of state.meetingNotes) {
     const h = noteHash(n);
-    noteSignals[h] = cache[h] || extractSignalsHeuristic(n);
+    noteSignals[h] = cache[h] ? guardOverbroadTopics(cache[h], extractSignalsHeuristic(n)) : extractSignalsHeuristic(n);
   }
   return { state: { ...state, noteSignals }, signalStatus: status };
 }

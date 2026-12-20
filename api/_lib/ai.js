@@ -114,12 +114,12 @@ For EACH note return one object with these fields:
 - id: copy the input id exactly
 - contactStatus: "do_not_contact" if the executive asked not to be contacted (until they reach out, or at all); "no_commercial" if they asked for no pitches, offers or vendor introductions but accept non-commercial contact; "educational_only" if they only want educational content; otherwise "open"
 - holdUntil: ISO date (YYYY-MM-DD) before which we must not approach them, resolved relative to the note date (e.g. "until February" in an October note = next 1 February; "this year" = 1 January next year; "until renewal" with no date = one year after the note). null if none
-- holdTopics: topic keys the hold applies to; [] if it applies to everything
+- holdTopics: topic keys the hold applies to; [] if it applies to everything. List only topics the note names or clearly describes: a broad phrase such as "cloud tools" means the cloud topics (cloud_runtime, k8s_finops), not every product, even though most security products run in the cloud
 - followUpBy: ISO date of the first day of the month they asked us to follow up or meet ("after October" = 1 November; "Q1" = 1 January; "after year-end" = 1 January). null if none
 - budget: "approved" | "none" | "frozen" | "unknown"
 - interestTopics: topics they currently need or want to discuss
 - notInterestedTopics: topics they explicitly do not want, already have covered, canceled, or that belong to another team
-- restrictedTopics: topics they asked us not to pitch
+- restrictedTopics: topics they asked us not to pitch; same rule as holdTopics, never every topic for a narrow request
 - incumbentLockedTopics: topics where they just renewed, chose, or are piloting another vendor
 - lockCurrentTopics: true if they committed to an incumbent but the note does not name the topic
 - roleChange: true if they recently changed employer, so older notes no longer apply

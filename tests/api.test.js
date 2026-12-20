@@ -26,10 +26,14 @@ async function signIn(email, ip) {
 
 let admin, partnerA, partnerB, founder;
 beforeEach(async () => {
-  admin = await signIn('admin@glilot.demo');
-  partnerA = await signIn('partner.a@glilot.demo');
-  partnerB = await signIn('partner.b@glilot.demo');
-  founder = await signIn('founder@accesspilot.demo');
+  // Sign in once: sessions last hours, and signing in before every test would
+  // trip the app's own sign-in rate limit as the suite grows.
+  if (!admin) {
+    admin = await signIn('admin@glilot.demo');
+    partnerA = await signIn('partner.a@glilot.demo');
+    partnerB = await signIn('partner.b@glilot.demo');
+    founder = await signIn('founder@accesspilot.demo');
+  }
   await call(stateApi, { method: 'POST', cookie: admin, body: { action: 'reset' } });
 });
 
@@ -50,6 +54,13 @@ describe('access control', () => {
   });
   it('only admin can reset', async () => {
     expect((await call(stateApi, { method: 'POST', cookie: partnerA, body: { action: 'reset' } })).status).toBe(403);
+  });
+  it('only admin can replace the dataset, and never with an empty workbook', async () => {
+    const empty = { executives: [], portfolioCompanies: [], meetingNotes: [], engagements: [], portfolioRequests: [] };
+    expect((await call(stateApi, { method: 'POST', cookie: partnerA, body: { action: 'replaceDataset', dataset: empty } })).status).toBe(403);
+    expect((await call(stateApi, { method: 'POST', cookie: admin, body: { action: 'replaceDataset', dataset: empty } })).status).toBe(400);
+    const r = await call(stateApi, { cookie: admin });
+    expect(r.data.state.portfolioRequests.length).toBeGreaterThan(0);
   });
 });
 

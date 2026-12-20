@@ -84,7 +84,11 @@ export default async function handler(req, res) {
     case 'replaceDataset': {
       const d = body.dataset || {};
       const sheets = ['executives', 'portfolioCompanies', 'meetingNotes', 'engagements', 'portfolioRequests'];
+      if (user.partner !== 'Admin') return res.status(403).json({ error: 'Only the Value Creation lead can replace the whole dataset. Partners can add meeting notes.' });
       if (!sheets.every((k) => Array.isArray(d[k]))) return res.status(400).json({ error: 'Workbook is missing sheets.' });
+      if (!d.executives.length || !d.portfolioCompanies.length || !d.portfolioRequests.length) {
+        return res.status(400).json({ error: 'The workbook has no executives, companies or requests. Nothing was changed.' });
+      }
       if (await overLimit(res, `replace:${ip}`, 5, 600, 'Too many uploads. Please wait a few minutes.')) return;
       if (JSON.stringify(d).length > 2_000_000) return res.status(413).json({ error: 'Workbook too large for the demo.' });
       const next = { ...seedState(), sourceFile: String(d.sourceFile || 'Uploaded workbook').slice(0, 120) };
