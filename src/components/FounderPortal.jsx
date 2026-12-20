@@ -13,6 +13,15 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { buildDeterministicIntakeReview } from '../engine/matchingEngine';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
+import StatusBadge from './StatusBadge';
 
 const REQUEST_TYPES = [
   'Buyer introduction',
@@ -74,7 +83,6 @@ export default function FounderPortal({
   function openWizard(type) {
     if (type) setReqType(type);
     setShowWizard(true);
-    setTimeout(() => document.getElementById('new-request')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
   }
 
   const totalMeetings = requests.reduce((sum, r) => sum + r.meetingsBookedCount, 0);
@@ -180,18 +188,21 @@ export default function FounderPortal({
         )}
       </div>
 
-      {submitError && <div className="bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-lg px-4 py-2">{submitError}</div>}
+      {submitError && (
+        <Alert variant="destructive">
+          <AlertCircle />
+          <AlertDescription>{submitError}</AlertDescription>
+        </Alert>
+      )}
 
       {/* Confirmation Banner after Submitting */}
       {submittedBanner && (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-sm text-emerald-900">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-            <span>
-              Request <strong>{submittedBanner}</strong> sent. The Glilot team can see it now.
-            </span>
-          </div>
-        </div>
+        <Alert className="border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+          <CheckCircle2 className="text-emerald-600" />
+          <AlertDescription>
+            <span>Request <strong>{submittedBanner}</strong> sent. The Glilot team can see it now.</span>
+          </AlertDescription>
+        </Alert>
       )}
 
       {/* What we offer */}
@@ -205,7 +216,8 @@ export default function FounderPortal({
                 key={o.type}
                 type="button"
                 onClick={() => openWizard(o.type)}
-                className="group text-left bg-card border border-border rounded-xl p-4 shadow-xs hover:border-emerald-300 hover:shadow-sm transition space-y-1.5"
+                data-slot="card"
+                className="group text-left rounded-xl border bg-card text-card-foreground shadow-sm p-4 hover:border-emerald-300 dark:hover:border-emerald-500/50 hover:shadow-md transition space-y-1.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                   <Icon className="w-4 h-4 text-emerald-600" aria-hidden="true" />
@@ -231,119 +243,85 @@ export default function FounderPortal({
       </section>
 
       {/* New Request Wizard */}
-      {showWizard && (
-        <form id="new-request" onSubmit={handleSubmit} className="scroll-mt-20 bg-card rounded-2xl border-2 border-sky-200 shadow-xs p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-bold text-foreground">Ask Glilot for help</h2>
-              <p className="text-xs text-muted-foreground">
-                Your request goes straight to the Glilot team, who match it against our executive network.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowWizard(false)}
-              className="text-xs text-muted-foreground hover:text-foreground/80"
-            >
-              Cancel
-            </button>
-          </div>
+      <Dialog open={showWizard} onOpenChange={setShowWizard}>
+        <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <DialogHeader>
+              <DialogTitle>Ask Glilot for help</DialogTitle>
+              <DialogDescription>Your request goes straight to the Glilot team, who match it against the executive network.</DialogDescription>
+            </DialogHeader>
 
-          <div className="grid md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-foreground/80 mb-1">Request Type</label>
-              <select
-                value={reqType}
-                onChange={(e) => setReqType(e.target.value)}
-                className="w-full rounded-lg border border-input px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-hidden"
-              >
-                {REQUEST_TYPES.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-foreground/80 mb-1">Desired Timing</label>
-              <select
-                value={desiredTiming}
-                onChange={(e) => setDesiredTiming(e.target.value)}
-                className="w-full rounded-lg border border-input px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-hidden"
-              >
-                {TIMING_OPTIONS.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-foreground/80 mb-1">
-              Who do you want to meet, and why?
-            </label>
-            <textarea
-              rows={3}
-              required
-              value={details}
-              onChange={(e) => setDetails(e.target.value)}
-              placeholder={`e.g., Find 2 enterprise ${company['Target Buyer'].split(',')[0]}s struggling with ${company['Product And Use Case'].slice(0, 70)}...`}
-              className="w-full rounded-lg border border-input px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-hidden"
-            />
-          </div>
-
-          {/* AI Intake Sharpener */}
-          {aiReview && (
-            <div className="bg-muted/50 border border-border rounded-xl p-4 space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-emerald-600" />
-                  <span className="text-xs font-bold text-foreground/90">
-                    AI Intake Quality Check: {aiReview.clarityScore}/100 ({aiReview.verdict})
-                  </span>
-                </div>
-                <span className="text-[11px] text-muted-foreground">{aiReview.source}</span>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid gap-1.5">
+                <Label htmlFor="req-type">What kind of help</Label>
+                <NativeSelect id="req-type" className="w-full" value={reqType} onChange={(e) => setReqType(e.target.value)}>
+                  {REQUEST_TYPES.map((t) => (
+                    <NativeSelectOption key={t} value={t}>{t}</NativeSelectOption>
+                  ))}
+                </NativeSelect>
               </div>
-              <ul className="text-xs text-foreground/80 space-y-1 list-disc list-inside">
-                {aiReview.suggestions?.map((s, i) => (
-                  <li key={i}>{s}</li>
-                ))}
-              </ul>
-              {aiReview.improvedDraft && aiReview.improvedDraft !== details && (
-                <div className="bg-card border border-emerald-200 rounded-lg p-3 text-xs space-y-2">
-                  <div className="font-semibold text-emerald-800">Suggested Sharper Brief:</div>
-                  <p className="text-foreground/80">{aiReview.improvedDraft}</p>
-                  <button
-                    type="button"
-                    onClick={() => setDetails(aiReview.improvedDraft)}
-                    className="text-xs font-semibold text-emerald-700 hover:underline"
-                  >
-                    Apply Suggested Brief
-                  </button>
-                </div>
-              )}
+              <div className="grid gap-1.5">
+                <Label htmlFor="req-timing">By when</Label>
+                <NativeSelect id="req-timing" className="w-full" value={desiredTiming} onChange={(e) => setDesiredTiming(e.target.value)}>
+                  {TIMING_OPTIONS.map((t) => (
+                    <NativeSelectOption key={t} value={t}>{t}</NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </div>
             </div>
-          )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <button
-              type="button"
-              disabled={!details.trim() || reviewLoading}
-              onClick={handleRunIntakeReview}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-input bg-muted/50 hover:bg-muted text-xs font-semibold text-foreground/80 disabled:opacity-50"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-              {reviewLoading ? 'Checking…' : 'Check my request with AI'}
-            </button>
+            <div className="grid gap-1.5">
+              <Label htmlFor="req-details">Who do you want to meet, and why?</Label>
+              <Textarea
+                id="req-details"
+                rows={4}
+                required
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
+                placeholder={`For example: 2 ${company['Target Buyer'].split(',')[0]}s at mid-size banks who struggle with ${company['Product And Use Case'].split(';')[0].toLowerCase()}`}
+              />
+              <p className="text-xs text-muted-foreground">Mention the role, industry, company size and anything to avoid.</p>
+            </div>
 
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-xs"
-            >
-              <Send className="w-3.5 h-3.5" />
-              Send to Glilot
-            </button>
-          </div>
-        </form>
-      )}
+            {aiReview && (
+              <Alert>
+                <Sparkles className="text-emerald-600" />
+                <AlertTitle className="flex flex-wrap items-center justify-between gap-2">
+                  <span>Clarity {aiReview.clarityScore}/100: {aiReview.verdict}</span>
+                  <span className="text-[11px] font-normal text-muted-foreground">{aiReview.source}</span>
+                </AlertTitle>
+                <AlertDescription className="space-y-2">
+                  <ul className="list-disc list-inside space-y-0.5">
+                    {aiReview.suggestions?.map((sug, i) => (
+                      <li key={i}>{sug}</li>
+                    ))}
+                  </ul>
+                  {aiReview.improvedDraft && aiReview.improvedDraft !== details && (
+                    <div className="rounded-md border bg-muted/50 p-2.5 space-y-1.5">
+                      <div className="font-medium text-foreground">Suggested wording</div>
+                      <p>{aiReview.improvedDraft}</p>
+                      <Button type="button" size="xs" variant="outline" onClick={() => setDetails(aiReview.improvedDraft)}>
+                        Use this wording
+                      </Button>
+                    </div>
+                  )}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <DialogFooter className="sm:justify-between">
+              <Button type="button" variant="outline" disabled={!details.trim() || reviewLoading} onClick={handleRunIntakeReview}>
+                <Sparkles className={reviewLoading ? 'animate-pulse' : ''} />
+                {reviewLoading ? 'Checking…' : 'Check my request with AI'}
+              </Button>
+              <Button type="submit" disabled={!details.trim()}>
+                <Send />
+                Send to Glilot
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Your requests */}
       <section aria-labelledby="your-requests" className="space-y-4">
@@ -368,18 +346,24 @@ export default function FounderPortal({
         </div>
 
         {requests.length === 0 ? (
-          <div className="bg-card rounded-xl border border-border p-8 text-center text-sm text-muted-foreground">
-            No requests yet. Pick one of the options above to ask for help.
-          </div>
+          <Card>
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon"><PlusCircle /></EmptyMedia>
+                <EmptyTitle>No requests yet</EmptyTitle>
+                <EmptyDescription>Pick one of the options above to ask for help.</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          </Card>
         ) : (
           requests.map((req) => {
             const step = progressStep(req);
             return (
-              <article key={req.requestId} className="bg-card rounded-xl border border-border shadow-xs p-5 space-y-4">
+              <Card key={req.requestId} className="gap-4 p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1 max-w-3xl">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">{req.requestType}</span>
+                      <StatusBadge tone="info">{req.requestType}</StatusBadge>
                       <span className="text-muted-foreground">{req.desiredTiming === 'Flexible' ? 'Timing flexible' : `Wanted by ${req.desiredTiming}`}</span>
                       <span className="text-slate-400">· Sent {req.submittedDate} · {req.requestId}</span>
                     </div>
@@ -403,12 +387,11 @@ export default function FounderPortal({
                 <p className="text-sm text-foreground/80">{statusSentence(req)}</p>
 
                 {req.glilotStatus === 'Needs clarification' && (
-                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900 flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
-                    <div>
-                      <strong>We need a bit more from you.</strong> Tell your Glilot lead the industry, company size or timing you prefer, and we can find more people.
-                    </div>
-                  </div>
+                  <Alert className="border-amber-200 bg-amber-50/70 dark:border-amber-500/30 dark:bg-amber-500/10">
+                    <AlertCircle className="text-amber-600" />
+                    <AlertTitle>We need a bit more from you</AlertTitle>
+                    <AlertDescription>Tell your Glilot lead the industry, company size or timing you prefer, and we can find more people.</AlertDescription>
+                  </Alert>
                 )}
 
                 {(req.anonymizedCandidates.length > 0 || req.confirmedIntros.length > 0) && (
@@ -426,7 +409,7 @@ export default function FounderPortal({
                                 <span className="font-semibold text-foreground/90">{c.roleCategory}</span>
                                 {c.tier === 'VIP' && <span className="text-muted-foreground"> · senior network</span>}
                               </span>
-                              <span className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-emerald-100 text-emerald-800">{c.matchBand}</span>
+                              <StatusBadge tone="success">{c.matchBand}</StatusBadge>
                             </li>
                           ))}
                         </ul>
@@ -450,7 +433,7 @@ export default function FounderPortal({
                     )}
                   </div>
                 )}
-              </article>
+              </Card>
             );
           })
         )}

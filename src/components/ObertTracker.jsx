@@ -8,6 +8,13 @@ import {
   RefreshCw
 } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import StatusBadge from './StatusBadge';
+
 const STATUS_FLOW = ['Queued', 'Sent', 'Replied', 'Meeting Booked', 'Declined'];
 
 export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObertStatus }) {
@@ -24,7 +31,7 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
 
   return (
     <div className="space-y-4">
-      <div className="bg-card rounded-xl border border-border p-5 shadow-xs">
+      <Card className="p-5 gap-0">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-foreground flex items-center gap-2">
@@ -35,35 +42,41 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
               No real emails are sent. Only the partner who owns the relationship can approve an intro; the server re-checks every guardrail at approval time. Each approved intro gets an <strong>idempotency key</strong> and an Engagement History row, so it can never be exported twice. Marking an item <strong>Meeting Booked</strong> reveals the executive to the founder.
             </p>
           </div>
-          <div className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-muted text-foreground/80">
+          <StatusBadge className="text-sm px-3 py-1">
             {obertQueue.length} item{obertQueue.length === 1 ? '' : 's'}
-          </div>
+          </StatusBadge>
         </div>
-      </div>
+      </Card>
 
-      {error && <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-lg px-3 py-2">{error}</div>}
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
 
       {obertQueue.length === 0 ? (
-        <div className="bg-card rounded-xl border border-dashed border-input p-10 text-center space-y-2">
-          <ShieldAlert className="w-8 h-8 text-slate-400 mx-auto" />
-          <div className="text-sm font-semibold text-foreground/80">Nothing queued yet</div>
-          <p className="text-xs text-muted-foreground max-w-md mx-auto">
-            Go to the <strong>Requests &amp; matching</strong> tab, select an eligible executive match, review the AI-generated outreach draft, and click <strong>Approve</strong> (or send it to the owner for approval).
-          </p>
-        </div>
+        <Card className="border-dashed">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon"><Send /></EmptyMedia>
+              <EmptyTitle>Nothing queued yet</EmptyTitle>
+              <EmptyDescription>
+                Open <strong>Requests &amp; matching</strong>, pick a cleared executive and choose <strong>Draft outreach</strong>. Approved intros land here.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </Card>
       ) : (
         <div className="space-y-3">
           {obertQueue.map((item) => (
-            <div key={item.id} className="bg-card rounded-xl border border-border shadow-xs p-5 space-y-3">
+            <Card key={item.id} className="gap-3 p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-sm bg-slate-900 text-white">
-                      {item.id}
-                    </span>
-                    <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-sm">
+                    <StatusBadge className="font-mono">{item.id}</StatusBadge>
+                    <StatusBadge tone="success">
                       {item.portfolioName} ({item.requestId})
-                    </span>
+                    </StatusBadge>
                     <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
                     <span className="text-sm font-bold text-foreground">
                       {item.executiveName}
@@ -84,43 +97,50 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
 
                 {item.status === 'Awaiting approval' || item.status === 'Rejected' ? (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={`text-[11px] font-semibold px-2 py-1 rounded-sm ${item.status === 'Rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800'}`}>
+                    <StatusBadge tone={item.status === 'Rejected' ? 'danger' : 'warning'}>
                       {item.status === 'Rejected' ? 'Rejected by owner' : `Waiting for ${item.relationshipOwner}`}
-                    </span>
+                    </StatusBadge>
                     {item.status === 'Awaiting approval' && user.partner === item.relationshipOwner && (
                       <>
-                        <button type="button" onClick={() => run(() => onDecide(item.id, 'approve'))} className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-600 text-white">
+                        <Button type="button" size="sm" onClick={() => run(() => onDecide(item.id, 'approve'))} className="bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500">
                           Approve
-                        </button>
-                        <button type="button" onClick={() => run(() => onDecide(item.id, 'reject'))} className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-input text-foreground/80">
+                        </Button>
+                        <Button type="button" size="sm" variant="outline" onClick={() => run(() => onDecide(item.id, 'reject'))}>
                           Reject
-                        </button>
+                        </Button>
                       </>
                     )}
                   </div>
                 ) : (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] text-muted-foreground mr-1 flex items-center gap-1">
-                    <RefreshCw className="w-3 h-3" /> Simulate Callback:
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-muted-foreground flex items-center gap-1">
+                    <RefreshCw className="size-3" /> Simulate Obert reply:
                   </span>
-                  {STATUS_FLOW.map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => run(() => onUpdateObertStatus(item.id, st))}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition border ${
-                        item.status === st
-                          ? st === 'Meeting Booked'
-                            ? 'bg-emerald-600 text-white border-emerald-600'
+                  <ToggleGroup
+                    type="single"
+                    variant="outline"
+                    size="sm"
+                    value={item.status}
+                    onValueChange={(st) => st && st !== item.status && run(() => onUpdateObertStatus(item.id, st))}
+                    aria-label="Obert status"
+                    className="flex-wrap"
+                  >
+                    {STATUS_FLOW.map((st) => (
+                      <ToggleGroupItem
+                        key={st}
+                        value={st}
+                        className={
+                          st === 'Meeting Booked'
+                            ? 'data-[state=on]:bg-emerald-600 data-[state=on]:text-white'
                             : st === 'Declined'
-                            ? 'bg-rose-600 text-white border-rose-600'
-                            : 'bg-slate-900 text-white border-slate-900'
-                          : 'bg-card text-muted-foreground border-border hover:bg-muted/50'
-                      }`}
-                    >
-                      {st}
-                    </button>
-                  ))}
+                            ? 'data-[state=on]:bg-rose-600 data-[state=on]:text-white'
+                            : 'data-[state=on]:bg-primary data-[state=on]:text-primary-foreground'
+                        }
+                      >
+                        {st}
+                      </ToggleGroupItem>
+                    ))}
+                  </ToggleGroup>
                 </div>
                 )}
               </div>
@@ -130,22 +150,25 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
                 <p className="text-muted-foreground whitespace-pre-line">{item.body}</p>
               </div>
 
-              <div className="flex items-center justify-between pt-1">
-                <div className="flex items-center gap-2 text-[11px] text-emerald-700">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div className="flex items-center gap-2 text-[11px] text-emerald-700 dark:text-emerald-400">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>
                     Duplicate protection active for ({item.portfolioId}, {item.executiveId}).
                     {item.status === 'Meeting Booked' && ' Now visible to the founder.'}
                   </span>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="xs"
+                  aria-expanded={expandedPayloadId === item.id}
                   onClick={() => setExpandedPayloadId(expandedPayloadId === item.id ? null : item.id)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground"
                 >
-                  <Code2 className="w-3.5 h-3.5" />
-                  {expandedPayloadId === item.id ? 'Hide JSON Payload' : 'Inspect Obert JSON Payload'}
-                </button>
+                  <Code2 />
+                  {expandedPayloadId === item.id ? 'Hide Obert payload' : 'Show Obert payload'}
+                </Button>
               </div>
 
               {expandedPayloadId === item.id && (
@@ -153,7 +176,7 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
                   {JSON.stringify(item.webhookPayload, null, 2)}
                 </pre>
               )}
-            </div>
+            </Card>
           ))}
         </div>
       )}

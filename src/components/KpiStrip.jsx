@@ -39,7 +39,7 @@ export default function KpiStrip({ state, user, asOf, onGo }) {
             type="button"
             data-slot="card"
             onClick={() => onGo(t.tab)}
-            className="group flex flex-col gap-1 rounded-xl border bg-card text-card-foreground shadow-sm py-3 px-4 text-left hover:border-input hover:shadow-md transition outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="group flex flex-col gap-1 last:col-span-2 sm:last:col-span-1 rounded-xl border bg-card text-card-foreground shadow-sm py-3 px-4 text-left hover:border-input hover:shadow-md transition outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
               {t.label}

@@ -33,7 +33,7 @@ const OWNERS = ['Unassigned', 'Partner A', 'Partner B', 'Partner C'];
 
 function StepBadge({ n }) {
   return (
-    <span className="w-5 h-5 rounded-full bg-slate-900 text-white text-[11px] font-semibold flex items-center justify-center tabular-nums" aria-hidden="true">
+    <span className="size-5 rounded-full bg-primary text-primary-foreground text-[11px] font-semibold flex items-center justify-center tabular-nums" aria-hidden="true">
       {n}
     </span>
   );
@@ -251,7 +251,7 @@ export default function InternalConsole({
           </div>
         </div>
 
-        <div className="divide-y divide-border max-h-[72vh] overflow-y-auto scrollbar-thin">
+        <div className="divide-y divide-border max-h-[45vh] lg:max-h-[72vh] overflow-y-auto scrollbar-thin">
           {filteredRequests.map((item) => {
             const r = item.request;
             const isSelected = currentMatch?.request['Request ID'] === r['Request ID'];
@@ -262,6 +262,10 @@ export default function InternalConsole({
                 onClick={() => {
                   setSelectedReqId(r['Request ID']);
                   setComposerTarget(null);
+                  // On phones the detail sits below the list: bring it into view.
+                  if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                    setTimeout(() => document.getElementById('request-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+                  }
                 }}
                 className={`w-full text-left p-3.5 transition ${
                   isSelected
@@ -299,7 +303,7 @@ export default function InternalConsole({
       </Card>
 
       {/* RIGHT PANE: Match Analysis, Guardrail Inspector & Outreach Composer */}
-      <div className="lg:col-span-8 space-y-4">
+      <div id="request-detail" className="lg:col-span-8 space-y-4 scroll-mt-28 min-w-0">
         {!currentMatch ? (
           <Card>
             <Empty>
