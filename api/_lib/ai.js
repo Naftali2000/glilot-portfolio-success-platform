@@ -29,18 +29,35 @@ export async function checkAiBudget(req) {
   return null;
 }
 
-async function callGemini(prompt, { temperature = 0.2 } = {}) {
+// Every call has a hard deadline well under the 60s function limit, so a slow
+// model returns a clear "AI timed out" instead of a 504 from the platform.
+const TOTAL_BUDGET_MS = Number(process.env.AI_TIMEOUT_MS || 40000);
+const PER_MODEL_MS = 25000;
+
+function thinkingFor(model) {
+  // Flash-Lite supports "minimal"; Flash does not, so it gets "low".
+  return model.includes('flash-lite') ? 'minimal' : 'low';
+}
+
+async function callGemini(prompt, { temperature = 0.2, budgetMs = TOTAL_BUDGET_MS } = {}) {
   if (!KEY) throw new Error('AI key not configured');
+  const deadline = Date.now() + budgetMs;
   let lastError = 'unknown';
   for (const model of MODELS) {
+    const remaining = deadline - Date.now();
+    if (remaining < 3000) {
+      lastError = `AI timed out after ${Math.round(budgetMs / 1000)}s`;
+      break;
+    }
     try {
       const started = Date.now();
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY },
+        signal: AbortSignal.timeout(Math.min(remaining, PER_MODEL_MS)),
         body: JSON.stringify({
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { temperature, responseMimeType: 'application/json' }
+          generationConfig: { temperature, responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: thinkingFor(model) } }
         })
       });
       const data = await r.json();
@@ -51,6 +68,7 @@ async function callGemini(prompt, { temperature = 0.2 } = {}) {
       }
       const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
       const result = JSON.parse(text);
+      console.log(`[ai] ${model} answered in ${Date.now() - started}ms`);
       const u = data.usageMetadata || {};
       const inputTokens = u.promptTokenCount || Math.ceil(prompt.length / 4);
       const outputTokens = u.candidatesTokenCount || Math.ceil(text.length / 4);
@@ -67,8 +85,9 @@ async function callGemini(prompt, { temperature = 0.2 } = {}) {
         }
       };
     } catch (err) {
-      lastError = `${model}: ${err.message}`;
+      lastError = err.name === 'TimeoutError' || err.name === 'AbortError' ? `${model}: no answer in time` : `${model}: ${err.message}`;
     }
+    console.warn('[ai] attempt failed:', lastError);
   }
   throw new Error(lastError);
 }
