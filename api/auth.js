@@ -1,13 +1,14 @@
 import { DEMO_USERS, DEMO_PASSWORD, login, logout, currentUser, publicUser } from './_lib/auth.js';
 import { readJson } from './_lib/ops.js';
-import { hit } from './_lib/store.js';
+import { hit, storageMode } from './_lib/store.js';
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
     return res.status(200).json({
       user: currentUser(req) ? publicUser(currentUser(req)) : null,
       demoAccounts: DEMO_USERS.map(publicUser),
-      demoPasswordHint: process.env.DEMO_PASSWORD ? null : DEMO_PASSWORD
+      demoPasswordHint: process.env.DEMO_PASSWORD ? null : DEMO_PASSWORD,
+      storage: storageMode
     });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
