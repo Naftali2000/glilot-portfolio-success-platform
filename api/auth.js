@@ -1,6 +1,18 @@
 import { DEMO_USERS, DEMO_PASSWORD, login, logout, currentUser, publicUser } from './_lib/auth.js';
 import { readJson } from './_lib/ops.js';
-import { hit, storageMode } from './_lib/store.js';
+import { hit, storageMode, loadSignals, getFlag } from './_lib/store.js';
+import { aiConfigured } from './_lib/ai.js';
+
+// Public health line for the login page and smoke tests: no data, only counts.
+async function aiStatus() {
+  try {
+    const cache = await loadSignals();
+    const readByAI = Object.values(cache).filter((v) => v?.source === 'ai').length;
+    return { configured: aiConfigured, notesReadByAI: readByAI, lastError: aiConfigured ? await getFlag('ai-cooldown') : null };
+  } catch (err) {
+    return { configured: aiConfigured, error: 'storage unavailable' };
+  }
+}
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
@@ -8,7 +20,8 @@ export default async function handler(req, res) {
       user: currentUser(req) ? publicUser(currentUser(req)) : null,
       demoAccounts: DEMO_USERS.map(publicUser),
       demoPasswordHint: process.env.DEMO_PASSWORD ? null : DEMO_PASSWORD,
-      storage: storageMode
+      storage: storageMode,
+      ai: await aiStatus()
     });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
