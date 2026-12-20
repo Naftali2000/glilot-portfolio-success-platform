@@ -8,7 +8,7 @@ export default function NetworkInsights({ state, asOf }) {
   return (
     <div className="space-y-5">
       {/* Unmet Portfolio / VC Sourcing Signal */}
-      <div className="bg-gradient-to-r from-indigo-950 to-glilot-navy text-white rounded-2xl p-6 shadow-sm space-y-3">
+      <div className="bg-linear-to-r from-indigo-950 to-glilot-navy text-white rounded-2xl p-6 shadow-xs space-y-3">
         <div className="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider">
           <Lightbulb className="w-4 h-4" />
           Unmet demand: a need no portfolio company covers yet
@@ -35,7 +35,7 @@ export default function NetworkInsights({ state, asOf }) {
 
       {/* Overdue & December Catch-Ups */}
       <div className="grid md:grid-cols-2 gap-5">
-        <div className="bg-white rounded-xl border border-amber-200 shadow-sm p-5 space-y-3">
+        <div className="bg-white rounded-xl border border-amber-200 shadow-xs p-5 space-y-3">
           <h3 className="text-sm font-bold text-amber-900 flex items-center gap-1.5">
             <Clock className="w-4 h-4 text-amber-600" />
             Overdue follow-ups we promised ({insights.overdueFollowups.length})
@@ -54,7 +54,7 @@ export default function NetworkInsights({ state, asOf }) {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-sky-200 shadow-sm p-5 space-y-3">
+        <div className="bg-white rounded-xl border border-sky-200 shadow-xs p-5 space-y-3">
           <h3 className="text-sm font-bold text-sky-900 flex items-center gap-1.5">
             <Calendar className="w-4 h-4 text-sky-600" />
             Follow-ups due this month ({insights.decemberCatchups.length})
@@ -75,7 +75,7 @@ export default function NetworkInsights({ state, asOf }) {
       </div>
 
       {/* Stale pending intros: chase, don't re-introduce */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 space-y-3">
         <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
           <Clock className="w-4 h-4 text-slate-600" />
           Pending intros to chase ({insights.staleIntros.length})
@@ -96,7 +96,7 @@ export default function NetworkInsights({ state, asOf }) {
       </div>
 
       {/* Active DNC / Hold Protection List */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 space-y-3">
         <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
           <ShieldOff className="w-4 h-4 text-rose-600" />
           Do-not-contact and active holds ({insights.dncHolds.length})

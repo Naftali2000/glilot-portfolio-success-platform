@@ -72,7 +72,7 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
 
   return (
     <div className="space-y-5">
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -94,7 +94,7 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
               <Download className="w-3.5 h-3.5" />
               Export Current .xlsx
             </button>
-            <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-glilot-navy hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer shadow-sm">
+            <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-glilot-navy hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer shadow-xs">
               <Upload className="w-3.5 h-3.5 text-emerald-400" />
               Upload Modified .xlsx
               <input type="file" accept=".xlsx,.xls" onChange={handleFileUpload} className="hidden" />
@@ -131,7 +131,7 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
       <div className="grid lg:grid-cols-12 gap-5">
         <form
           onSubmit={handleAddNote}
-          className="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4"
+          className="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-xs p-5 space-y-4"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900">Simulate New Affinity Meeting Note</h3>
@@ -148,14 +148,14 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
               <button
                 type="button"
                 onClick={() => applyQuickDemoScenario('unblock_e07')}
-                className="text-[11px] px-2.5 py-1 rounded bg-white border border-slate-300 hover:border-emerald-500 text-slate-700 font-medium"
+                className="text-[11px] px-2.5 py-1 rounded-sm bg-white border border-slate-300 hover:border-emerald-500 text-slate-700 font-medium"
               >
                 E07 reaches back out (unblocks CloudSentinel)
               </button>
               <button
                 type="button"
                 onClick={() => applyQuickDemoScenario('block_e01')}
-                className="text-[11px] px-2.5 py-1 rounded bg-white border border-slate-300 hover:border-rose-500 text-slate-700 font-medium"
+                className="text-[11px] px-2.5 py-1 rounded-sm bg-white border border-slate-300 hover:border-rose-500 text-slate-700 font-medium"
               >
                 E01 asks for no contact, in new wording (blocks AccessPilot)
               </button>
@@ -202,7 +202,7 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
 
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs"
           >
             <PlusCircle className="w-4 h-4" />
             Append Note &amp; Recalculate Live
@@ -223,7 +223,7 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
         </form>
 
         {/* Current Timeline Preview */}
-        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-xs p-5 space-y-3">
           <h3 className="text-sm font-bold text-slate-900">
             Current Notes for {selectedExec?.Name} ({selectedExec?.Role}, {selectedExec?.Company})
           </h3>

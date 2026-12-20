@@ -38,7 +38,7 @@ export default function Login({ onSignedIn, theme, onToggleTheme }) {
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
       <div className="w-full max-w-3xl space-y-5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-lg bg-linear-to-br from-emerald-500 to-teal-700 flex items-center justify-center">
             <Sparkles className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -50,7 +50,7 @@ export default function Login({ onSignedIn, theme, onToggleTheme }) {
           )}
         </div>
 
-        <form onSubmit={signIn} className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
+        <form onSubmit={signIn} className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
           <label className="text-xs font-semibold text-slate-600">
             Email
             <input value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="partner.a@glilot.demo" />
@@ -67,7 +67,7 @@ export default function Login({ onSignedIn, theme, onToggleTheme }) {
 
         {hint && (
           <div className="grid md:grid-cols-2 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
               <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-800 mb-2">
                 <Briefcase className="w-4 h-4 text-emerald-600" /> Glilot team
               </div>
@@ -79,7 +79,7 @@ export default function Login({ onSignedIn, theme, onToggleTheme }) {
                 ))}
               </div>
             </div>
-            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
               <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-800 mb-2">
                 <Building2 className="w-4 h-4 text-sky-600" /> Portfolio founders
               </div>
@@ -95,7 +95,7 @@ export default function Login({ onSignedIn, theme, onToggleTheme }) {
         )}
         {hint && (
           <p className="text-xs text-slate-500">
-            Demo password for every account: <code className="bg-slate-100 px-1.5 py-0.5 rounded">{hint}</code>. The buttons above sign in with it. Each account only receives the data its role is allowed to see; the server checks every request.
+            Demo password for every account: <code className="bg-slate-100 px-1.5 py-0.5 rounded-sm">{hint}</code>. The buttons above sign in with it. Each account only receives the data its role is allowed to see; the server checks every request.
           </p>
         )}
       </div>

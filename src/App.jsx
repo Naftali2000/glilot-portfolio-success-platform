@@ -155,7 +155,7 @@ export default function App() {
             <>
               <h1 className="sr-only">Value Creation console</h1>
               <KpiStrip state={state} user={user} asOf={asOf} onGo={setInternalTab} />
-              <nav role="tablist" aria-label="Console sections" className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
+              <nav role="tablist" aria-label="Console sections" className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
                 {INTERNAL_TABS.map((t) => {
                   const Icon = t.icon;
                   const active = internalTab === t.id;
@@ -167,13 +167,13 @@ export default function App() {
                       aria-selected={active}
                       onClick={() => setInternalTab(t.id)}
                       className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
-                        active ? 'bg-glilot-navy text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                        active ? 'bg-glilot-navy text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                       }`}
                     >
                       <Icon className={`w-3.5 h-3.5 ${active ? 'text-emerald-400' : 'text-slate-400'}`} />
                       {t.label}
                       {t.count !== undefined && (
-                        <span className={`ml-0.5 min-w-[1.25rem] px-1.5 py-px rounded-full text-[10px] tabular-nums ${active ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                        <span className={`ml-0.5 min-w-5 px-1.5 py-px rounded-full text-[10px] tabular-nums ${active ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600'}`}>
                           {t.count}
                         </span>
                       )}

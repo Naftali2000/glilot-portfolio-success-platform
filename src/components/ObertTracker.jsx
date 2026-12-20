@@ -24,7 +24,7 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -54,14 +54,14 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
       ) : (
         <div className="space-y-3">
           {obertQueue.map((item) => (
-            <div key={item.id} className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div key={item.id} className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-white">
+                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-sm bg-slate-900 text-white">
                       {item.id}
                     </span>
-                    <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                    <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-sm">
                       {item.portfolioName} ({item.requestId})
                     </span>
                     <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
@@ -76,7 +76,7 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
                     Owner: <strong>{item.relationshipOwner}</strong>
                     {item.approvedBy && <> · Approved by {item.approvedBy}</>}
                     {item.engagementId && <> · Engagement {item.engagementId}</>} · Idempotency Key:{' '}
-                    <code className="bg-slate-100 px-1.5 py-0.5 rounded text-[11px] text-slate-700">
+                    <code className="bg-slate-100 px-1.5 py-0.5 rounded-sm text-[11px] text-slate-700">
                       {item.idempotencyKey}
                     </code>
                   </div>
@@ -84,7 +84,7 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
 
                 {item.status === 'Awaiting approval' || item.status === 'Rejected' ? (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={`text-[11px] font-semibold px-2 py-1 rounded ${item.status === 'Rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800'}`}>
+                    <span className={`text-[11px] font-semibold px-2 py-1 rounded-sm ${item.status === 'Rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800'}`}>
                       {item.status === 'Rejected' ? 'Rejected by owner' : `Waiting for ${item.relationshipOwner}`}
                     </span>
                     {item.status === 'Awaiting approval' && user.partner === item.relationshipOwner && (

@@ -38,7 +38,7 @@ export default function KpiStrip({ state, user, asOf, onGo }) {
             key={t.label}
             type="button"
             onClick={() => onGo(t.tab)}
-            className="group text-left bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm hover:border-slate-300 hover:shadow transition"
+            className="group text-left bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-xs hover:border-slate-300 hover:shadow-sm transition"
           >
             <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
               {t.label}

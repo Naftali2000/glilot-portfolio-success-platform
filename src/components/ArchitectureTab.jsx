@@ -4,7 +4,7 @@ import { Layers, Lock, DollarSign, BarChart3, GitBranch, AlertTriangle } from 'l
 export default function ArchitectureTab({ tokenStats, storageMode, aiConfigured, aiPaidTier }) {
   return (
     <div className="space-y-5">
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-3">
+      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-3">
         <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
           <Layers className="w-5 h-5 text-emerald-600" />
           System Architecture, Security &amp; Operating Economics
@@ -35,7 +35,7 @@ export default function ArchitectureTab({ tokenStats, storageMode, aiConfigured,
 
       <div className="grid md:grid-cols-2 gap-5">
         {/* Security & RBAC */}
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3 text-xs">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3 text-xs">
           <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
             <Lock className="w-4 h-4 text-sky-600" />
             Security, Privacy &amp; Access Control (RBAC)
@@ -52,7 +52,7 @@ export default function ArchitectureTab({ tokenStats, storageMode, aiConfigured,
         </div>
 
         {/* Token Cost Economics */}
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3 text-xs">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3 text-xs">
           <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
             <DollarSign className="w-4 h-4 text-emerald-600" />
             Scalability &amp; Operating Cost Model
@@ -72,7 +72,7 @@ export default function ArchitectureTab({ tokenStats, storageMode, aiConfigured,
         </div>
 
         {/* Integrations */}
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3 text-xs">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3 text-xs">
           <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
             <GitBranch className="w-4 h-4 text-indigo-600" />
             Production Integration Blueprint
@@ -85,7 +85,7 @@ export default function ArchitectureTab({ tokenStats, storageMode, aiConfigured,
         </div>
 
         {/* KPIs & Honest Limitations */}
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3 text-xs">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3 text-xs">
           <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
             <BarChart3 className="w-4 h-4 text-amber-600" />
             Success Metrics &amp; Honest Limitations

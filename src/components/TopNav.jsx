@@ -8,7 +8,7 @@ export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, toke
     <header className="bg-glilot-navy text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow">
+          <div className="w-9 h-9 rounded-lg bg-linear-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-sm">
             <Sparkles className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -36,7 +36,7 @@ export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, toke
               type="date"
               value={asOf}
               onChange={(e) => e.target.value && setAsOf(e.target.value)}
-              className="bg-transparent text-slate-100 focus:outline-none [color-scheme:dark]"
+              className="bg-transparent text-slate-100 focus:outline-hidden scheme-dark"
             />
           </label>
 
