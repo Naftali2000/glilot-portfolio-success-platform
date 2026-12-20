@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { RotateCcw, LogOut, CalendarDays, X } from 'lucide-react';
+import { RotateCcw, LogOut, CalendarDays } from 'lucide-react';
 import { GlilotMark } from './GlilotLogo';
 
 export function BrandMark({ className = 'size-8' }) {
@@ -15,7 +15,7 @@ export function BrandMark({ className = 'size-8' }) {
   );
 }
 
-export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, compareTo, setCompareTo, tokenStats, onSignOut, onResetData, title, storageMode, aiConfigured, withSidebar }) {
+export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, tokenStats, onSignOut, onResetData, title, storageMode, aiConfigured, withSidebar }) {
   const isFounder = user.role === 'founder';
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75 pt-[env(safe-area-inset-top)] md:rounded-t-xl">
@@ -34,54 +34,20 @@ export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, comp
           {storageMode === 'memory' && <div className="text-[11px] text-amber-700 truncate">Demo storage off: edits reset on redeploy</div>}
         </div>
 
-        {isFounder || !setCompareTo ? (
-          <label
-            title="Every hold, follow-up and stale-intro rule is evaluated as of this date"
-            className={`${isFounder ? 'hidden sm:flex' : 'flex'} items-center gap-1.5 rounded-md border border-input bg-card px-2 h-8 text-xs shadow-xs`}
-          >
-            <CalendarDays className="size-3.5 text-muted-foreground" aria-hidden="true" />
-            <span className="hidden md:inline text-muted-foreground">As of</span>
-            <input
-              type="date"
-              aria-label="Rules evaluated as of this date"
-              value={asOf}
-              onChange={(e) => e.target.value && setAsOf(e.target.value)}
-              className="bg-transparent text-foreground focus:outline-hidden w-[7.6rem] dark:scheme-dark"
-            />
-          </label>
-        ) : (
-          // From = the date every rule is judged on. To = optional second date;
-          // when set, the Overview shows what changes between the two.
-          <div className="flex items-center rounded-md border border-input bg-card h-8 text-xs shadow-xs divide-x divide-input">
-            <label className="flex items-center gap-1.5 px-2 h-full" title="Every hold, follow-up and stale-intro rule is evaluated as of this date">
-              <CalendarDays className="size-3.5 text-muted-foreground" aria-hidden="true" />
-              <span className="hidden md:inline text-muted-foreground">From</span>
-              <input
-                type="date"
-                aria-label="From date: rules evaluated as of this date"
-                value={asOf}
-                onChange={(e) => e.target.value && setAsOf(e.target.value)}
-                className="bg-transparent text-foreground focus:outline-hidden w-[7.6rem] dark:scheme-dark"
-              />
-            </label>
-            <label className="hidden sm:flex items-center gap-1.5 px-2 h-full" title="Optional: pick a second date to see what changes between the two on the Overview">
-              <span className="hidden md:inline text-muted-foreground">To</span>
-              <input
-                type="date"
-                aria-label="To date: compare with this date"
-                value={compareTo || ''}
-                min={asOf}
-                onChange={(e) => setCompareTo(e.target.value || null)}
-                className={`bg-transparent focus:outline-hidden w-[7.6rem] dark:scheme-dark ${compareTo ? 'text-foreground' : 'text-muted-foreground'}`}
-              />
-              {compareTo && (
-                <button type="button" onClick={() => setCompareTo(null)} aria-label="Clear the To date" className="text-muted-foreground hover:text-foreground">
-                  <X className="size-3.5" />
-                </button>
-              )}
-            </label>
-          </div>
-        )}
+        <label
+          title="Every hold, follow-up and stale-intro rule is evaluated as of this date"
+          className={`${isFounder ? 'hidden sm:flex' : 'flex'} items-center gap-1.5 rounded-md border border-input bg-card px-2 h-8 text-xs shadow-xs`}
+        >
+          <CalendarDays className="size-3.5 text-muted-foreground" aria-hidden="true" />
+          <span className="hidden md:inline text-muted-foreground">As of</span>
+          <input
+            type="date"
+            aria-label="Rules evaluated as of this date"
+            value={asOf}
+            onChange={(e) => e.target.value && setAsOf(e.target.value)}
+            className="bg-transparent text-foreground focus:outline-hidden w-[7.6rem] dark:scheme-dark"
+          />
+        </label>
 
         {!isFounder && (
           <div

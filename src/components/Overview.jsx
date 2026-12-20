@@ -5,7 +5,6 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table';
 import StatusBadge, { requestStatusTone } from './StatusBadge';
 import KpiStrip from './KpiStrip';
-import DateCompare from './DateCompare';
 import { BarList, SplitBarList } from './BarList';
 import { useSortable, SortHead } from './sortable';
 import { countHoldReasons, holdName } from './guardrailNames';
@@ -65,7 +64,7 @@ const tableGetters = {
   fit: (r) => r.eligible[0]?.score || 0
 };
 
-export default function Overview({ state, user, asOf, compareTo, onGo, onOpenRequest }) {
+export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
   const data = useMemo(() => {
     const ctx = makeContext(state, asOf);
     const matches = state.portfolioRequests.map((r) => matchRequestAgainstNetwork(r, state, ctx));
@@ -142,10 +141,7 @@ export default function Overview({ state, user, asOf, compareTo, onGo, onOpenReq
 
   return (
     <div className="space-y-10">
-      <div className="space-y-3">
-        <KpiStrip state={state} user={user} asOf={asOf} onGo={onGo} />
-        <DateCompare state={state} asOf={asOf} compareTo={compareTo} />
-      </div>
+      <KpiStrip state={state} user={user} asOf={asOf} onGo={onGo} />
 
       <div className="grid gap-x-10 gap-y-10 md:grid-cols-2 xl:grid-cols-3 *:min-w-0">
         <ChartCard title="Requests by status" description="Every founder request in the portfolio.">
