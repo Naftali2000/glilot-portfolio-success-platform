@@ -1,8 +1,9 @@
+import ThemeToggle from './ThemeToggle';
 import React, { useEffect, useState } from 'react';
 import { Sparkles, Briefcase, Building2, LogIn } from 'lucide-react';
 import { api } from '../api';
 
-export default function Login({ onSignedIn }) {
+export default function Login({ onSignedIn, theme, onToggleTheme }) {
   const [accounts, setAccounts] = useState([]);
   const [hint, setHint] = useState('');
   const [email, setEmail] = useState('');
@@ -44,6 +45,9 @@ export default function Login({ onSignedIn }) {
             <h1 className="text-xl font-bold text-slate-900">Glilot+ Portfolio Success</h1>
             <p className="text-xs text-slate-500">Prototype. Fictional data. No real outreach is sent.</p>
           </div>
+          {onToggleTheme && (
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} className="ml-auto bg-white border-slate-200 text-slate-600 hover:bg-slate-50" />
+          )}
         </div>
 
         <form onSubmit={signIn} className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">

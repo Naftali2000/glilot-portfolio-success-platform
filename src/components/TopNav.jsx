@@ -1,7 +1,8 @@
 import React from 'react';
+import ThemeToggle from './ThemeToggle';
 import { ShieldCheck, Building2, Cpu, RotateCcw, Sparkles, LogOut, CalendarDays } from 'lucide-react';
 
-export default function TopNav({ user, asOf, setAsOf, tokenStats, onSignOut, onResetData, dataSourceLabel, storageMode, aiConfigured }) {
+export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, tokenStats, onSignOut, onResetData, dataSourceLabel, storageMode, aiConfigured }) {
   const isFounder = user.role === 'founder';
   return (
     <header className="bg-glilot-navy text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
@@ -62,6 +63,8 @@ export default function TopNav({ user, asOf, setAsOf, tokenStats, onSignOut, onR
               </span>
             </div>
           )}
+
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} className="bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300 hover:text-white" />
 
           {onResetData && (
             <button

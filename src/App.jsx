@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { LayoutDashboard, Send, Database, Sparkles, Layers } from 'lucide-react';
 import { api } from './api';
+import { useTheme } from './theme';
 import { todayISO } from './engine/matchingEngine';
 import TopNav from './components/TopNav';
 import Login from './components/Login';
@@ -12,6 +13,7 @@ import NetworkInsights from './components/NetworkInsights';
 import ArchitectureTab from './components/ArchitectureTab';
 
 export default function App() {
+  const [theme, toggleTheme] = useTheme();
   const [user, setUser] = useState(undefined); // undefined = loading, null = signed out
   const [asOf, setAsOf] = useState(todayISO());
   const [internal, setInternal] = useState(null); // { state, signalStatus, storageMode, aiConfigured }
@@ -87,7 +89,7 @@ export default function App() {
   }
 
   if (user === undefined) return null;
-  if (!user) return <Login onSignedIn={setUser} />;
+  if (!user) return <Login onSignedIn={setUser} theme={theme} onToggleTheme={toggleTheme} />;
 
   const state = internal?.state;
   const INTERNAL_TABS = [
@@ -101,6 +103,8 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
       <TopNav
+        theme={theme}
+        onToggleTheme={toggleTheme}
         user={user}
         asOf={asOf}
         setAsOf={setAsOf}
