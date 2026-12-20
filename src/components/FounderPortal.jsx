@@ -10,7 +10,10 @@ import {
   EyeOff,
   Send,
   AlertCircle,
-  ChevronRight
+  ChevronRight,
+  UserCheck,
+  MessageSquare,
+  CalendarCheck
 } from 'lucide-react';
 import { buildDeterministicIntakeReview } from '../engine/matchingEngine';
 import { Button } from '@/components/ui/button';
@@ -39,15 +42,6 @@ const OFFERS = [
   { type: 'Strategic advice', icon: Shield, blurb: 'Candid input from experienced executives on go-to-market and competition.' }
 ];
 
-const STEPS = ['Request received', 'People found', 'Asking them', 'Meeting booked'];
-
-function progressStep(req) {
-  if (req.meetingsBookedCount > 0) return 3;
-  if (req.pendingConsentCount > 0 || req.founderStage === 'Outreach In Progress') return 2;
-  if (req.vettedOpportunityCount > 0) return 1;
-  return 0;
-}
-
 function statusSentence(req) {
   const v = req.vettedOpportunityCount;
   const p = req.pendingConsentCount;
@@ -59,6 +53,62 @@ function statusSentence(req) {
   if (v > 0) return `We found ${people(v)} who fit. Your Glilot lead will ask them next.`;
   if (req.glilotStatus === 'Needs clarification') return 'We need a little more detail before we can find the right people.';
   return "We're still looking for the right people for this request.";
+}
+
+function timelineFor(req) {
+  const v = req.vettedOpportunityCount;
+  const p = req.pendingConsentCount;
+  const m = req.meetingsBookedCount;
+  const leadSet = !String(req.assignedLead).startsWith('Assigning');
+  const firstMeeting = req.confirmedIntros.map((c) => c.date).filter(Boolean).sort()[0];
+  const steps = [
+    { icon: Send, label: 'Request sent', detail: req.submittedDate, done: true },
+    { icon: UserCheck, label: 'Glilot team on it', detail: leadSet ? req.assignedLead.replace(/^Glilot /, '') : 'Value Creation team', done: leadSet || v + p + m > 0 },
+    { icon: Users, label: v ? `${v} ${v === 1 ? 'person' : 'people'} found` : 'Finding people', detail: v ? 'Names hidden for now' : req.glilotStatus === 'Needs clarification' ? 'Need more detail' : 'Searching the network', done: v > 0 },
+    { icon: MessageSquare, label: p || m ? `Asked ${p + m}` : 'Asking them', detail: p ? 'Waiting for a yes' : m ? 'Said yes' : 'Next step', done: p + m > 0 },
+    { icon: CalendarCheck, label: m ? `${m} meeting${m === 1 ? '' : 's'} booked` : 'Meeting booked', detail: firstMeeting || 'Names shown here', done: m > 0 }
+  ];
+  const lastDone = steps.reduce((n, s, i) => (s.done ? i : n), -1);
+  const current = lastDone + 1 < steps.length ? lastDone + 1 : -1;
+  return steps.map((s, i) => ({ ...s, done: i <= lastDone, current: i === current }));
+}
+
+// Vertical on phones, horizontal from tablet width up.
+function RequestTimeline({ req }) {
+  const steps = timelineFor(req);
+  return (
+    <ol aria-label="Progress" className="relative grid gap-0 md:grid-cols-5 md:gap-2">
+      {steps.map((s, i) => {
+        const Icon = s.done ? CheckCircle2 : s.icon;
+        const last = i === steps.length - 1;
+        return (
+          <li key={i} className="relative flex gap-3 pb-4 md:pb-0 md:flex-col md:gap-2" aria-current={s.current ? 'step' : undefined}>
+            {!last && (
+              <span
+                aria-hidden="true"
+                className={`absolute left-[15px] top-8 bottom-0 w-0.5 md:left-8 md:right-0 md:top-[15px] md:bottom-auto md:h-0.5 md:w-auto ${s.done ? 'bg-emerald-500' : 'bg-border'}`}
+              />
+            )}
+            <span
+              className={`relative z-10 size-8 shrink-0 rounded-full flex items-center justify-center border-2 ${
+                s.done
+                  ? 'bg-emerald-500 border-emerald-500 text-white'
+                  : s.current
+                  ? 'bg-card border-emerald-500 text-emerald-600 ring-4 ring-emerald-500/15'
+                  : 'bg-card border-border text-muted-foreground'
+              }`}
+            >
+              <Icon className="size-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 pt-1 md:pt-0">
+              <div className={`text-xs font-semibold ${s.done || s.current ? 'text-foreground' : 'text-muted-foreground'}`}>{s.label}</div>
+              <div className="text-[11px] text-muted-foreground truncate">{s.detail}</div>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 export default function FounderPortal({
@@ -357,7 +407,6 @@ export default function FounderPortal({
           </Card>
         ) : (
           requests.map((req) => {
-            const step = progressStep(req);
             return (
               <Card key={req.requestId} className="gap-4 p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -372,17 +421,7 @@ export default function FounderPortal({
                   <div className="text-[11px] text-muted-foreground">{req.assignedLead}</div>
                 </div>
 
-                {/* Progress */}
-                <ol className="grid grid-cols-4 gap-1.5" aria-label="Progress">
-                  {STEPS.map((label, i) => (
-                    <li key={label} className="space-y-1">
-                      <div className={`h-1.5 rounded-full ${i <= step ? 'bg-emerald-500' : 'bg-muted'}`} />
-                      <div className={`text-[11px] ${i === step ? 'font-semibold text-foreground' : i < step ? 'text-muted-foreground' : 'text-slate-400'}`}>
-                        {label}
-                      </div>
-                    </li>
-                  ))}
-                </ol>
+                <RequestTimeline req={req} />
 
                 <p className="text-sm text-foreground/80">{statusSentence(req)}</p>
 
@@ -423,9 +462,9 @@ export default function FounderPortal({
                         </div>
                         <ul className="space-y-1.5">
                           {req.confirmedIntros.map((ci) => (
-                            <li key={ci.id} className="text-xs bg-sky-50 border border-sky-200 rounded-lg px-3 py-2 space-y-0.5">
-                              <div className="font-semibold text-sky-950">{ci.displayTitle}</div>
-                              <div className="text-[11px] text-sky-700">{ci.status} · {ci.date}</div>
+                            <li key={ci.id} className="text-xs bg-sky-50 border border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/30 rounded-lg px-3 py-2 space-y-0.5">
+                              <div className="font-semibold text-sky-950 dark:text-sky-100">{ci.displayTitle}</div>
+                              <div className="text-[11px] text-sky-700 dark:text-sky-300">{ci.status} · {ci.date}</div>
                             </li>
                           ))}
                         </ul>

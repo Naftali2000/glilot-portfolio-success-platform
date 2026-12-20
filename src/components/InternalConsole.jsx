@@ -25,6 +25,9 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
 import StatusBadge, { requestStatusTone } from './StatusBadge';
+import { Bar, BarChart, LabelList, XAxis, YAxis } from 'recharts';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { countHoldReasons } from './guardrailNames';
 import { matchRequestAgainstNetwork, buildDeterministicDraft, makeContext } from '../engine/matchingEngine';
 import { api } from '../api';
 
@@ -48,16 +51,69 @@ function StepLabel({ n, text }) {
   );
 }
 
+export function strengthBand(score) {
+  if (score >= 85) return { label: 'Top match', tone: 'bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-400' };
+  if (score >= 65) return { label: 'Strong fit', tone: 'bg-emerald-400', text: 'text-emerald-700 dark:text-emerald-400' };
+  if (score >= 45) return { label: 'Possible fit', tone: 'bg-sky-500', text: 'text-sky-700 dark:text-sky-400' };
+  return { label: 'Weak fit', tone: 'bg-slate-400', text: 'text-muted-foreground' };
+}
+
+// A labelled bar for the 0-100 fit score, split into five segments.
+function MatchStrength({ score, muted = false, className = '' }) {
+  const band = strengthBand(score);
+  const filled = Math.round(score / 20);
+  return (
+    <div className={`space-y-1 ${className}`} role="img" aria-label={`Fit score ${score} of 100${muted ? ', not used because a rule holds this person back' : `, ${band.label}`}`}>
+      <div className="flex items-baseline justify-between gap-2 text-[11px]">
+        <span className={muted ? 'text-muted-foreground' : `font-semibold ${band.text}`}>{muted ? 'Fit, not used' : band.label}</span>
+        <span className={`tabular-nums font-semibold ${muted ? 'text-muted-foreground line-through' : 'text-foreground'}`}>{score}</span>
+      </div>
+      <div className="grid grid-cols-5 gap-0.5" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className={`h-1.5 rounded-full ${i < filled ? (muted ? 'bg-muted-foreground/40' : band.tone) : 'bg-muted'}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const holdChartConfig = { count: { label: 'People', color: 'var(--chart-4)' } };
+
+// Why this request's relevant people are held back, as a small bar chart.
+function HoldBreakdown({ blocked }) {
+  const data = countHoldReasons(blocked);
+  if (!data.length) return null;
+  return (
+    <div className="px-4 pt-3 pb-1 border-b border-border">
+      <div className="text-[11px] font-medium text-muted-foreground mb-1">Reasons, by number of people</div>
+      <ChartContainer config={holdChartConfig} className="w-full" style={{ height: Math.max(56, data.length * 30) }}>
+        <BarChart data={data} layout="vertical" margin={{ left: 0, right: 24, top: 0, bottom: 0 }}>
+          <XAxis type="number" hide allowDecimals={false} />
+          <YAxis dataKey="reason" type="category" width={160} tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+          <ChartTooltip cursor={false} content={<ChartTooltipContent hideIndicator />} />
+          <Bar dataKey="count" fill="var(--color-count)" radius={4} barSize={14} isAnimationActive={false}>
+            <LabelList dataKey="count" position="right" className="fill-foreground" fontSize={11} />
+          </Bar>
+        </BarChart>
+      </ChartContainer>
+    </div>
+  );
+}
+
 export default function InternalConsole({
   state,
   user,
   asOf,
   onUpdateRequest,
   onSubmitOutreach,
-  onTokenUsage
+  onTokenUsage,
+  focusRequestId
 }) {
   const selectedPartner = user.partner === 'Admin' ? 'All' : user.partner;
-  const [selectedReqId, setSelectedReqId] = useState(state.portfolioRequests[0]?.['Request ID'] || '');
+  const [selectedReqId, setSelectedReqId] = useState(focusRequestId || state.portfolioRequests[0]?.['Request ID'] || '');
+  useEffect(() => {
+    if (focusRequestId) setSelectedReqId(focusRequestId);
+  }, [focusRequestId]);
   const [mineOnly, setMineOnly] = useState(false);
   const [submitResult, setSubmitResult] = useState(null);
   const [statusFilter, setStatusFilter] = useState('All');
@@ -474,13 +530,8 @@ export default function InternalConsole({
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2">
-                          <div className="text-right">
-                            <div className="text-lg font-bold text-emerald-700 dark:text-emerald-400 leading-none tabular-nums">
-                              {m.score}
-                            </div>
-                            <div className="text-[10px] text-muted-foreground uppercase font-semibold">Fit score</div>
-                          </div>
+                        <div className="flex items-center gap-3 w-full sm:w-auto">
+                          <MatchStrength score={m.score} className="flex-1 sm:w-40 sm:flex-none" />
                           <Button type="button" size="sm" onClick={() => openComposer(m)} className="bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500">
                             <Send />
                             Draft outreach
@@ -584,6 +635,7 @@ export default function InternalConsole({
                     These rules always win over a high fit score
                   </span>
                 </div>
+                <HoldBreakdown blocked={currentMatch.blockedRelevant} />
                 <div className="divide-y divide-border">
                   {currentMatch.blockedRelevant.map((m) => (
                     <div key={m.executive['Executive ID']} className="p-3.5 text-xs space-y-1.5">
@@ -595,16 +647,14 @@ export default function InternalConsole({
                             {m.executive.Role}, {m.executive.Company}
                           </span>
                         </div>
-                        <span className="text-[11px] text-muted-foreground tabular-nums">
-                          Fit score {m.score}, not used
-                        </span>
+                        <MatchStrength score={m.score} muted className="w-36" />
                       </div>
                       <div className="space-y-1">
                         {m.guardrails
                           .filter((g) => g.severity === 'BLOCK')
                           .map((g, idx) => (
-                            <div key={idx} className="text-rose-800 dark:text-rose-300 flex items-start gap-1.5">
-                              <StatusBadge tone="danger" className="shrink-0">{g.label}</StatusBadge>
+                            <div key={idx} className="text-rose-800 dark:text-rose-300 flex flex-col sm:flex-row items-start gap-1 sm:gap-1.5">
+                              <StatusBadge tone="danger" className="shrink-0 whitespace-normal text-left h-auto max-w-full">{g.label}</StatusBadge>
                               <span>
                                 {g.reason}{' '}
                                 <span className="font-mono text-[10px] opacity-75">[{g.citation}]</span>

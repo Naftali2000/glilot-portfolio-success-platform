@@ -14,11 +14,33 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import StatusBadge from './StatusBadge';
+import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table';
+import { useSortable, SortHead } from './sortable';
+
+const OBERT_GETTERS = {
+  id: (q) => q.id,
+  company: (q) => q.portfolioName,
+  exec: (q) => q.executiveName,
+  owner: (q) => q.relationshipOwner,
+  status: (q) => q.status,
+  updated: (q) => q.updatedAt || q.createdAt || ''
+};
+
+function obertTone(st) {
+  if (st === 'Meeting Booked') return 'success';
+  if (st === 'Awaiting approval' || st === 'Replied') return 'warning';
+  if (st === 'Rejected' || st === 'Declined') return 'danger';
+  if (st === 'Queued' || st === 'Sent') return 'info';
+  return 'neutral';
+}
 
 const STATUS_FLOW = ['Queued', 'Sent', 'Replied', 'Meeting Booked', 'Declined'];
 
 export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObertStatus }) {
   const [expandedPayloadId, setExpandedPayloadId] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const { sorted, sort, toggle } = useSortable(obertQueue, OBERT_GETTERS, { key: 'updated', dir: 'desc' });
+  const selected = obertQueue.find((q) => q.id === selectedId) || sorted[0] || null;
   const [error, setError] = useState('');
   const run = async (fn) => {
     setError('');
@@ -29,46 +51,7 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
     }
   };
 
-  return (
-    <div className="space-y-4">
-      <Card className="p-5 gap-0">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-              <Send className="w-4 h-4 text-emerald-600" />
-              Outreach queue (simulated Obert export)
-            </h2>
-            <p className="text-xs text-muted-foreground mt-1 max-w-3xl">
-              No real emails are sent. Only the partner who owns the relationship can approve an intro; the server re-checks every guardrail at approval time. Each approved intro gets an <strong>idempotency key</strong> and an Engagement History row, so it can never be exported twice. Marking an item <strong>Meeting Booked</strong> reveals the executive to the founder.
-            </p>
-          </div>
-          <StatusBadge className="text-sm px-3 py-1">
-            {obertQueue.length} item{obertQueue.length === 1 ? '' : 's'}
-          </StatusBadge>
-        </div>
-      </Card>
-
-      {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-
-      {obertQueue.length === 0 ? (
-        <Card className="border-dashed">
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon"><Send /></EmptyMedia>
-              <EmptyTitle>Nothing queued yet</EmptyTitle>
-              <EmptyDescription>
-                Open <strong>Requests &amp; matching</strong>, pick a cleared executive and choose <strong>Draft outreach</strong>. Approved intros land here.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        </Card>
-      ) : (
-        <div className="space-y-3">
-          {obertQueue.map((item) => (
+  const renderItem = (item) => (
             <Card key={item.id} className="gap-3 p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
@@ -177,7 +160,89 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
                 </pre>
               )}
             </Card>
-          ))}
+  );
+
+  return (
+    <div className="space-y-4">
+      <Card className="p-5 gap-0">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+              <Send className="w-4 h-4 text-emerald-600" />
+              Outreach queue (simulated Obert export)
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1 max-w-3xl">
+              No real emails are sent. Only the partner who owns the relationship can approve an intro; the server re-checks every guardrail at approval time. Each approved intro gets an <strong>idempotency key</strong> and an Engagement History row, so it can never be exported twice. Marking an item <strong>Meeting Booked</strong> reveals the executive to the founder.
+            </p>
+          </div>
+          <StatusBadge className="text-sm px-3 py-1">
+            {obertQueue.length} item{obertQueue.length === 1 ? '' : 's'}
+          </StatusBadge>
+        </div>
+      </Card>
+
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+
+      {obertQueue.length === 0 ? (
+        <Card className="border-dashed">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon"><Send /></EmptyMedia>
+              <EmptyTitle>Nothing queued yet</EmptyTitle>
+              <EmptyDescription>
+                Open <strong>Requests &amp; matching</strong>, pick a cleared executive and choose <strong>Draft outreach</strong>. Approved intros land here.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          <Card className="hidden md:flex gap-0 py-0 overflow-hidden">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow>
+                  <SortHead label="Item" col="id" sort={sort} onSort={toggle} className="pl-5" />
+                  <SortHead label="Company" col="company" sort={sort} onSort={toggle} />
+                  <SortHead label="Executive" col="exec" sort={sort} onSort={toggle} />
+                  <SortHead label="Owner" col="owner" sort={sort} onSort={toggle} />
+                  <SortHead label="Status" col="status" sort={sort} onSort={toggle} />
+                  <SortHead label="Updated" col="updated" sort={sort} onSort={toggle} className="hidden lg:table-cell" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sorted.map((item) => (
+                  <TableRow
+                    key={item.id}
+                    tabIndex={0}
+                    aria-selected={selected?.id === item.id}
+                    data-state={selected?.id === item.id ? 'selected' : undefined}
+                    onClick={() => setSelectedId(item.id)}
+                    onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setSelectedId(item.id))}
+                    className="cursor-pointer focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    <TableCell className="pl-5 font-mono text-xs">{item.id}</TableCell>
+                    <TableCell>
+                      <div className="font-medium">{item.portfolioName}</div>
+                      <div className="text-[11px] text-muted-foreground">{item.requestId}</div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="font-medium">{item.executiveName}</div>
+                      <div className="text-[11px] text-muted-foreground truncate max-w-56">{item.executiveRole}, {item.executiveCompany}</div>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{item.relationshipOwner}</TableCell>
+                    <TableCell><StatusBadge tone={obertTone(item.status)}>{item.status}</StatusBadge></TableCell>
+                    <TableCell className="hidden lg:table-cell text-xs text-muted-foreground tabular-nums">{(item.updatedAt || item.createdAt || '').slice(0, 10)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+          {selected && <div className="hidden md:block">{renderItem(selected)}</div>}
+          <div className="md:hidden space-y-3">{obertQueue.map((item) => renderItem(item))}</div>
         </div>
       )}
     </div>
