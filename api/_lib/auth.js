@@ -72,7 +72,9 @@ export function publicUser(u) {
 
 export function login(res, email, password) {
   const user = DEMO_USERS.find((u) => u.email === String(email || '').trim().toLowerCase());
-  if (!user || password !== DEMO_PASSWORD) return null;
+  const given = Buffer.from(String(password || ''));
+  const want = Buffer.from(DEMO_PASSWORD);
+  if (!user || given.length !== want.length || !crypto.timingSafeEqual(given, want)) return null;
   const token = sign({ ...publicUser(user), exp: Math.floor(Date.now() / 1000) + MAX_AGE });
   const secure = process.env.VERCEL ? '; Secure' : '';
   res.setHeader('Set-Cookie', `${COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${MAX_AGE}${secure}`);
@@ -80,7 +82,8 @@ export function login(res, email, password) {
 }
 
 export function logout(res) {
-  res.setHeader('Set-Cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+  const secure = process.env.VERCEL ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
 }
 
 export function currentUser(req) {

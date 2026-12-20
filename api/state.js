@@ -4,6 +4,7 @@ import { loadWithSignals, readJson, asOfFrom, saveState, audit, evaluatePair } f
 import { loadState, seedState, storageMode } from './_lib/store.js';
 import { aiConfigured, aiPaidTier } from './_lib/ai.js';
 import { buildObertPayload } from '../src/engine/matchingEngine.js';
+import { clientIp, overLimit, cleanSheet, LIMITS } from './_lib/security.js';
 
 const OBERT_TO_ENGAGEMENT = { Queued: 'Exported', Sent: 'Sent', Replied: 'Replied', 'Meeting Booked': 'Meeting accepted', Declined: 'Declined' };
 const REQUEST_STATUSES = ['New', 'In review', 'Needs clarification', 'Matched', 'Completed'];
@@ -52,6 +53,8 @@ export default async function handler(req, res) {
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
+  const ip = clientIp(req);
+  if (await overLimit(res, `state-post:${ip}`, 60, 60)) return;
   const body = readJson(req);
   const asOf = asOfFrom(req);
   const state = await loadState();
@@ -59,6 +62,7 @@ export default async function handler(req, res) {
 
   switch (body.action) {
     case 'refreshSignals': {
+      if (await overLimit(res, `refresh:${ip}`, 6, 60)) return;
       const { signalStatus } = await loadWithSignals({ refresh: true });
       return res.status(200).json({ signalStatus });
     }
@@ -67,6 +71,8 @@ export default async function handler(req, res) {
       const notes = String(body.notes || '').trim().slice(0, 1000);
       const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date || '') ? body.date : now.slice(0, 10);
       if (!exec || notes.length < 5) return res.status(400).json({ error: 'Pick an executive and write a note.' });
+      if (state.meetingNotes.length >= LIMITS.meetingNotes) return res.status(507).json({ error: 'The demo has reached its note limit. Reset the demo data to add more.' });
+      if (await overLimit(res, `note:${ip}`, 10, 60, 'Too many notes in a minute. Please wait.')) return;
       const note = { 'Note ID': nextId(state.meetingNotes, 'Note ID', 'N'), 'Executive ID': exec['Executive ID'], Date: date, Notes: notes };
       state.meetingNotes.push(note);
       if (date >= exec['Last Interaction Date']) exec['Last Interaction Date'] = date;
@@ -79,9 +85,12 @@ export default async function handler(req, res) {
       const d = body.dataset || {};
       const sheets = ['executives', 'portfolioCompanies', 'meetingNotes', 'engagements', 'portfolioRequests'];
       if (!sheets.every((k) => Array.isArray(d[k]))) return res.status(400).json({ error: 'Workbook is missing sheets.' });
+      if (await overLimit(res, `replace:${ip}`, 5, 600, 'Too many uploads. Please wait a few minutes.')) return;
       if (JSON.stringify(d).length > 2_000_000) return res.status(413).json({ error: 'Workbook too large for the demo.' });
       const next = { ...seedState(), sourceFile: String(d.sourceFile || 'Uploaded workbook').slice(0, 120) };
-      sheets.forEach((k) => (next[k] = d[k]));
+      sheets.forEach((k) => (next[k] = cleanSheet(d[k])));
+      next.meetingNotes = next.meetingNotes.slice(0, LIMITS.meetingNotes);
+      next.portfolioRequests = next.portfolioRequests.slice(0, LIMITS.requests);
       next.auditLog = state.auditLog || [];
       audit(next, user, 'dataset.replaced', next.sourceFile);
       await saveState(next);
@@ -125,6 +134,7 @@ export default async function handler(req, res) {
       if (state.obertQueue.some((q) => q.idempotencyKey === item.idempotencyKey && !['Rejected', 'Canceled'].includes(q.status))) {
         return res.status(409).json({ error: 'Already in the Obert workflow (same idempotency key).' });
       }
+      if (state.obertQueue.length >= LIMITS.obertQueue) return res.status(507).json({ error: 'The outreach queue is full for the demo. Reset the demo data to continue.' });
       item.requestedBy = user.email;
       if (canApprove(user, item)) {
         item.status = 'Queued';

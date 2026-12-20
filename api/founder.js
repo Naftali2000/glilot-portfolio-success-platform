@@ -5,6 +5,7 @@ import { loadWithSignals, readJson, asOfFrom, saveState, audit } from './_lib/op
 import { loadState } from './_lib/store.js';
 import { makeContext, projectFounderView, buildDeterministicIntakeReview } from '../src/engine/matchingEngine.js';
 import { aiConfigured, checkAiBudget, intakeReviewAI } from './_lib/ai.js';
+import { clientIp, overLimit, LIMITS } from './_lib/security.js';
 
 const TYPES = ['Buyer introduction', 'Design partner', 'Market validation', 'Strategic advice'];
 
@@ -19,6 +20,7 @@ export default async function handler(req, res) {
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
+  if (await overLimit(res, `founder-post:${clientIp(req)}`, 30, 60)) return;
   const body = readJson(req);
   const details = String(body.details || '').trim().slice(0, 1500);
   const requestType = TYPES.includes(body.requestType) ? body.requestType : 'Buyer introduction';
@@ -41,7 +43,14 @@ export default async function handler(req, res) {
 
   if (body.action === 'submitRequest') {
     if (details.length < 10) return res.status(400).json({ error: 'Please describe the request.' });
+    // Spam limits: per company, then a ceiling on the whole shared demo.
+    const spam = 'You have sent several requests in a short time. Please wait before sending another.';
+    if (await overLimit(res, `submit:${user.portfolioId}`, 5, 600, spam)) return;
+    if (await overLimit(res, `submit-day:${user.portfolioId}`, 20, 86400, spam)) return;
     const state = await loadState();
+    if (state.portfolioRequests.length >= LIMITS.requests) {
+      return res.status(507).json({ error: 'The demo has reached its request limit. Ask the Glilot team to reset it.' });
+    }
     const max = state.portfolioRequests.reduce((m, r) => Math.max(m, Number(String(r['Request ID']).replace(/\D/g, '')) || 0), 0);
     const newReq = {
       'Request ID': `R${String(max + 1).padStart(2, '0')}`,

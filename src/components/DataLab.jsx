@@ -61,6 +61,10 @@ export default function DataLab({ state, signalStatus, aiConfigured, onAddMeetin
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadStatus(null);
+    if (file.size > 2 * 1024 * 1024) {
+      setUploadStatus({ ok: false, message: 'That file is over 2 MB. The demo accepts the assignment workbook or similar, up to 2 MB.' });
+      return;
+    }
     try {
       const parsed = await parseGlilotWorkbook(file);
       setBusy(true);

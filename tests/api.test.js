@@ -4,21 +4,22 @@ import auth from '../api/auth.js';
 import stateApi from '../api/state.js';
 import founderApi from '../api/founder.js';
 
-function call(handler, { method = 'GET', body, cookie, query = {} } = {}) {
+function call(handler, { method = 'GET', body, cookie, query = {}, ip } = {}) {
   return new Promise((resolve) => {
     const headers = {};
     const res = {
       statusCode: 200,
       setHeader: (k, v) => (headers[k.toLowerCase()] = v),
+      getHeader: (k) => headers[k.toLowerCase()],
       status(c) { this.statusCode = c; return this; },
       json(data) { resolve({ status: this.statusCode, data, headers }); }
     };
-    handler({ method, body: body || {}, query, headers: { cookie: cookie || '' } }, res);
+    handler({ method, body: body || {}, query, headers: { cookie: cookie || '', ...(ip ? { 'x-real-ip': ip } : {}) } }, res);
   });
 }
 
-async function signIn(email) {
-  const r = await call(auth, { method: 'POST', body: { email, password: 'glilot-demo' } });
+async function signIn(email, ip) {
+  const r = await call(auth, { method: 'POST', body: { email, password: 'glilot-demo' }, ip });
   expect(r.status).toBe(200);
   return r.headers['set-cookie'].split(';')[0];
 }
@@ -91,5 +92,33 @@ describe('outreach workflow', () => {
     const st = await call(stateApi, { cookie: admin });
     const created = st.data.state.portfolioRequests.find((x) => x['Request ID'] === r.data.request.requestId);
     expect(created['Portfolio ID']).toBe('P01');
+  });
+});
+
+describe('abuse limits', () => {
+  it('hides storage and AI health from anonymous visitors', async () => {
+    const anon = await call(auth);
+    expect(anon.data.demoAccounts.length).toBeGreaterThan(0);
+    expect(anon.data).not.toHaveProperty('storage');
+    expect(anon.data).not.toHaveProperty('ai');
+    const internal = await call(auth, { cookie: admin });
+    expect(internal.data).toHaveProperty('storage');
+  });
+
+  it('locks out repeated wrong passwords for one account', async () => {
+    let last;
+    for (let i = 0; i < 11; i++) last = await call(auth, { method: 'POST', body: { email: 'partner.c@glilot.demo', password: 'wrong' }, ip: '10.0.0.9' });
+    expect(last.status).toBe(429);
+  });
+
+  it('stops a founder from spamming requests', async () => {
+    const founder2 = await signIn('founder@codebeacon.demo', '10.0.0.10');
+    const statuses = [];
+    for (let i = 0; i < 6; i++) {
+      const r = await call(founderApi, { method: 'POST', cookie: founder2, body: { action: 'submitRequest', details: `Spam request number ${i} with enough text.` } });
+      statuses.push(r.status);
+    }
+    expect(statuses.slice(0, 5).every((s) => s === 200)).toBe(true);
+    expect(statuses[5]).toBe(429);
   });
 });

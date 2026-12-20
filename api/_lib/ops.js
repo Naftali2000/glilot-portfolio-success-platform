@@ -3,7 +3,7 @@
 // outreach is queued or approved.
 
 import { loadState, saveState, loadSignals, saveSignals, getFlag, setFlag } from './store.js';
-import { aiConfigured, extractSignalsAI } from './ai.js';
+import { aiConfigured, extractSignalsAI, overDailyCap } from './ai.js';
 import { noteHash, extractSignalsHeuristic } from '../../src/engine/signals.js';
 import { makeContext, matchRequestAgainstNetwork } from '../../src/engine/matchingEngine.js';
 
@@ -38,6 +38,8 @@ export async function refreshSignals(state, { max = 80 } = {}) {
     const cooldown = await getFlag('ai-cooldown');
     if (cooldown) {
       error = cooldown;
+    } else if (await overDailyCap()) {
+      error = 'Daily AI budget for the demo is used up; the rule-based fallback is active.';
     } else {
       const batch = missing.slice(0, max).map((n) => ({ ...n, hash: noteHash(n) }));
       const chunks = [];
@@ -87,7 +89,7 @@ export function evaluatePair(fullState, requestId, executiveId, asOf) {
 }
 
 export function audit(state, user, action, detail) {
-  state.auditLog = [{ at: new Date().toISOString(), by: user.email, action, detail }, ...(state.auditLog || [])].slice(0, 200);
+  state.auditLog = [{ at: new Date().toISOString(), by: user.email, action, detail: String(detail ?? '').slice(0, 200) }, ...(state.auditLog || [])].slice(0, 200);
 }
 
 export { saveState };
