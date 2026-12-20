@@ -94,11 +94,11 @@ export default function App() {
 
   const state = internal?.state;
   const INTERNAL_TABS = [
-    { id: 'triage', label: 'Requests & matching', icon: LayoutDashboard, count: state?.portfolioRequests?.length },
-    { id: 'obert', label: 'Outreach queue', icon: Send, count: state?.obertQueue?.length || 0 },
-    { id: 'insights', label: 'Catch-ups & signals', icon: Sparkles },
-    { id: 'datalab', label: 'Data lab', icon: Database },
-    { id: 'architecture', label: 'How it works', icon: Layers }
+    { id: 'triage', label: 'Requests & matching', icon: LayoutDashboard, count: state?.portfolioRequests?.length, purpose: 'Pick a founder request, see who in the network we can introduce, and draft the outreach.' },
+    { id: 'obert', label: 'Outreach queue', icon: Send, count: state?.obertQueue?.length || 0, purpose: 'Intros waiting for the relationship owner to approve, and the replies coming back from Obert.' },
+    { id: 'insights', label: 'Catch-ups & signals', icon: Sparkles, purpose: 'Executives we promised to follow up with, intros to chase, and needs no portfolio company covers yet.' },
+    { id: 'datalab', label: 'Data lab', icon: Database, purpose: 'Add a meeting note or upload the spreadsheet and watch the matches and holds update.' },
+    { id: 'architecture', label: 'How it works', icon: Layers, purpose: 'How the AI and rules work together, who can see what, and what each AI call costs.' }
   ];
 
   return (
@@ -181,6 +181,8 @@ export default function App() {
                   );
                 })}
               </nav>
+
+              <p className="text-sm text-slate-600 -mt-1 px-1">{INTERNAL_TABS.find((t) => t.id === internalTab)?.purpose}</p>
 
               {internalTab === 'triage' && (
                 <InternalConsole

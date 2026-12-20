@@ -19,6 +19,23 @@ import { api } from '../api';
 const REQUEST_STATUSES = ['New', 'In review', 'Needs clarification', 'Matched', 'Completed'];
 const OWNERS = ['Unassigned', 'Partner A', 'Partner B', 'Partner C'];
 
+function StepBadge({ n }) {
+  return (
+    <span className="w-5 h-5 rounded-full bg-slate-900 text-white text-[11px] font-semibold flex items-center justify-center tabular-nums" aria-hidden="true">
+      {n}
+    </span>
+  );
+}
+
+function StepLabel({ n, text }) {
+  return (
+    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+      <StepBadge n={n} />
+      {text}
+    </div>
+  );
+}
+
 export default function InternalConsole({
   state,
   user,
@@ -292,6 +309,7 @@ export default function InternalConsole({
           <>
             {/* Selected Request Control Header */}
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+              <StepLabel n={1} text="What the founder asked for" />
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-2">
@@ -411,11 +429,12 @@ export default function InternalConsole({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                  <StepBadge n={2} />
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  Cleared to introduce ({currentMatch.eligible.length})
+                  Who we can introduce ({currentMatch.eligible.length})
                 </h3>
                 <span className="text-[11px] text-slate-500">
-                  Ranked by recency-weighted notes, buyer role, vertical &amp; timing
+                  Ranked by fit: recent notes, buyer role, industry and timing
                 </span>
               </div>
 
@@ -576,11 +595,12 @@ export default function InternalConsole({
               <div className="bg-white rounded-xl border border-rose-200 shadow-sm overflow-hidden">
                 <div className="bg-rose-50/80 px-4 py-3 border-b border-rose-200 flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
+                    <StepBadge n={3} />
                     <ShieldAlert className="w-4 h-4 text-rose-600" />
-                    Blocked or on hold ({currentMatch.blockedRelevant.length})
+                    Held back, and why ({currentMatch.blockedRelevant.length})
                   </h3>
                   <span className="text-[11px] text-rose-700">
-                    Hard rules block outreach regardless of keyword/semantic score
+                    These rules always win over a high fit score
                   </span>
                 </div>
                 <div className="divide-y divide-rose-100">

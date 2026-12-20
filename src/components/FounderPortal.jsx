@@ -23,6 +23,35 @@ const REQUEST_TYPES = [
 
 const TIMING_OPTIONS = ['December', 'January', 'Q1 2027', 'Flexible'];
 
+const OFFERS = [
+  { type: 'Buyer introduction', icon: Users, blurb: 'Meet senior buyers who have the problem you solve, through a warm intro from Glilot.' },
+  { type: 'Design partner', icon: Sparkles, blurb: 'Find a company willing to test an early product and give you structured feedback.' },
+  { type: 'Market validation', icon: CheckCircle2, blurb: 'Short calls with practitioners to check a roadmap, pricing or positioning idea.' },
+  { type: 'Strategic advice', icon: Shield, blurb: 'Candid input from experienced executives on go-to-market and competition.' }
+];
+
+const STEPS = ['Request received', 'People found', 'Asking them', 'Meeting booked'];
+
+function progressStep(req) {
+  if (req.meetingsBookedCount > 0) return 3;
+  if (req.pendingConsentCount > 0 || req.founderStage === 'Outreach In Progress') return 2;
+  if (req.vettedOpportunityCount > 0) return 1;
+  return 0;
+}
+
+function statusSentence(req) {
+  const v = req.vettedOpportunityCount;
+  const p = req.pendingConsentCount;
+  const m = req.meetingsBookedCount;
+  const people = (n) => `${n} ${n === 1 ? 'person' : 'people'}`;
+  if (m > 0) return `You have ${m} meeting${m === 1 ? '' : 's'} booked. Names are shown below.`;
+  if (p > 0 && v > 0) return `We found ${people(v)} who fit and have asked ${p} so far. We'll share names as soon as someone says yes.`;
+  if (p > 0) return `We've asked ${people(p)} and are waiting for a yes.`;
+  if (v > 0) return `We found ${people(v)} who fit. Your Glilot lead will ask them next.`;
+  if (req.glilotStatus === 'Needs clarification') return 'We need a little more detail before we can find the right people.';
+  return "We're still looking for the right people for this request.";
+}
+
 export default function FounderPortal({
   projectedView,
   onSubmitNewRequest,
@@ -41,6 +70,12 @@ export default function FounderPortal({
   const [submitError, setSubmitError] = useState('');
 
   if (!company) return null;
+
+  function openWizard(type) {
+    if (type) setReqType(type);
+    setShowWizard(true);
+    setTimeout(() => document.getElementById('new-request')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+  }
 
   const totalMeetings = requests.reduce((sum, r) => sum + r.meetingsBookedCount, 0);
   const totalVetted = requests.reduce((sum, r) => sum + r.vettedOpportunityCount, 0);
@@ -83,20 +118,18 @@ export default function FounderPortal({
 
   return (
     <div className="space-y-6">
-      {/* Scoped RBAC Banner */}
+      {/* Hero: who this is for and what it offers */}
       <div className="bg-gradient-to-r from-sky-950 via-slate-900 to-glilot-navy text-white rounded-2xl p-6 shadow-sm border border-sky-900/50">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 text-xs font-medium">
-              <Lock className="w-3.5 h-3.5" />
-              External Founder View · Tenant Scoped to {company.Name} ({company['Portfolio ID']})
+              <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+              Private to {company.Name} and the Glilot team
             </div>
-            <h1 className="text-2xl font-bold tracking-tight">{company.Name} Value Creation Hub</h1>
+            <h1 className="text-2xl font-bold tracking-tight">Glilot Value Creation for {company.Name}</h1>
             <p className="text-sm text-slate-300 leading-relaxed">
-              {company['Product And Use Case']}
-            </p>
-            <p className="text-xs text-slate-400">
-              Target Buyer Profile: <span className="text-slate-200 font-medium">{company['Target Buyer']}</span>
+              Tell us what you need, such as buyers to talk to or design partners to test with. We find the right senior people
+              in Glilot&apos;s network, ask them first, and share their names only once they agree to meet you.
             </p>
           </div>
 
@@ -106,16 +139,16 @@ export default function FounderPortal({
               onClick={() => setShowRbacDrawer(!showRbacDrawer)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 transition"
             >
-              <Shield className="w-4 h-4 text-emerald-400" />
+              <Shield className="w-4 h-4 text-emerald-400" aria-hidden="true" />
               {showRbacDrawer ? 'Hide access rules' : 'What I can see'}
             </button>
             <button
               type="button"
-              onClick={() => setShowWizard(!showWizard)}
+              onClick={() => openWizard()}
               className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs shadow transition"
             >
-              <PlusCircle className="w-4 h-4" />
-              New Value Creation Request
+              <PlusCircle className="w-4 h-4" aria-hidden="true" />
+              Ask for help
             </button>
           </div>
         </div>
@@ -155,44 +188,56 @@ export default function FounderPortal({
           <div className="flex items-center gap-2.5 text-sm text-emerald-900">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
             <span>
-              Request <strong>{submittedBanner}</strong> submitted! The Glilot Value Creation team will see it in their queue right away.
+              Request <strong>{submittedBanner}</strong> sent. The Glilot team can see it now.
             </span>
           </div>
         </div>
       )}
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <div className="text-xs text-slate-500 font-medium">Active Requests</div>
-          <div className="text-2xl font-bold text-slate-900 mt-1">{requests.length}</div>
-          <div className="text-[11px] text-slate-400 mt-0.5">Scoped to {company.Name}</div>
+      {/* What we offer */}
+      <section aria-labelledby="offers" className="space-y-3">
+        <h2 id="offers" className="text-base font-bold text-slate-900">What we can help with</h2>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {OFFERS.map((o) => {
+            const Icon = o.icon;
+            return (
+              <button
+                key={o.type}
+                type="button"
+                onClick={() => openWizard(o.type)}
+                className="group text-left bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:border-emerald-300 hover:shadow transition space-y-1.5"
+              >
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <Icon className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                  {o.type}
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">{o.blurb}</p>
+                <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-700 group-hover:underline">
+                  Ask for this <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+              </button>
+            );
+          })}
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <div className="text-xs text-slate-500 font-medium">Vetted Network Matches</div>
-          <div className="text-2xl font-bold text-emerald-700 mt-1">{totalVetted}</div>
-          <div className="text-[11px] text-slate-400 mt-0.5">Guardrail-cleared opportunities</div>
-        </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <div className="text-xs text-slate-500 font-medium">Awaiting Exec Opt-In</div>
-          <div className="text-2xl font-bold text-amber-600 mt-1">{totalPending}</div>
-          <div className="text-[11px] text-slate-400 mt-0.5">Double opt-in in progress</div>
-        </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <div className="text-xs text-slate-500 font-medium">Confirmed Meetings</div>
-          <div className="text-2xl font-bold text-sky-700 mt-1">{totalMeetings}</div>
-          <div className="text-[11px] text-slate-400 mt-0.5">Identity disclosed post-consent</div>
-        </div>
-      </div>
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+          {['You ask', 'We find people who fit', 'We ask them first', 'You meet the ones who say yes'].map((step, i, all) => (
+            <li key={step} className="flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-700 font-semibold flex items-center justify-center tabular-nums">{i + 1}</span>
+              {step}
+              {i < all.length - 1 && <ChevronRight className="w-3.5 h-3.5 text-slate-300" aria-hidden="true" />}
+            </li>
+          ))}
+        </ol>
+      </section>
 
       {/* New Request Wizard */}
       {showWizard && (
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl border-2 border-sky-200 shadow-sm p-6 space-y-4">
+        <form id="new-request" onSubmit={handleSubmit} className="scroll-mt-20 bg-white rounded-2xl border-2 border-sky-200 shadow-sm p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Submit New Value Creation Request</h2>
+              <h2 className="text-lg font-bold text-slate-900">Ask Glilot for help</h2>
               <p className="text-xs text-slate-500">
-                Requests are immediately scored against Glilot&apos;s executive advisory network and routed to the optimal Partner.
+                Your request goes straight to the Glilot team, who match it against our executive network.
               </p>
             </div>
             <button
@@ -233,7 +278,7 @@ export default function FounderPortal({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Target Executive Profile, Use Case & Constraints
+              Who do you want to meet, and why?
             </label>
             <textarea
               rows={3}
@@ -286,7 +331,7 @@ export default function FounderPortal({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 disabled:opacity-50"
             >
               <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-              {reviewLoading ? 'Checking clarity...' : 'AI Check Request Clarity'}
+              {reviewLoading ? 'Checking…' : 'Check my request with AI'}
             </button>
 
             <button
@@ -294,134 +339,122 @@ export default function FounderPortal({
               className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm"
             >
               <Send className="w-3.5 h-3.5" />
-              Submit Request to Glilot
+              Send to Glilot
             </button>
           </div>
         </form>
       )}
 
-      {/* Request Pipeline List */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-slate-900">Your Value Creation Requests & Progress</h2>
-          <span className="text-xs text-slate-500">
-            Executive identities stay anonymized until double opt-in consent is confirmed.
-          </span>
+      {/* Your requests */}
+      <section aria-labelledby="your-requests" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="your-requests" className="text-base font-bold text-slate-900">Your requests</h2>
+            <p className="text-xs text-slate-500">Where each request stands. Names appear once an executive agrees to meet.</p>
+          </div>
+          <dl className="flex items-center gap-4 text-xs">
+            {[
+              ['Open', requests.length, 'text-slate-900'],
+              ['People found', totalVetted, 'text-emerald-700'],
+              ['Waiting for a yes', totalPending, 'text-amber-600'],
+              ['Meetings', totalMeetings, 'text-sky-700']
+            ].map(([label, value, tone]) => (
+              <div key={label} className="text-right">
+                <dt className="text-slate-500">{label}</dt>
+                <dd className={`text-lg font-bold tabular-nums ${tone}`}>{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
         {requests.length === 0 ? (
           <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-            No requests submitted yet for {company.Name}. Click &ldquo;New Value Creation Request&rdquo; above to get started.
+            No requests yet. Pick one of the options above to ask for help.
           </div>
         ) : (
-          requests.map((req) => (
-            <div key={req.requestId} className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-                      {req.requestId}
-                    </span>
-                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
-                      {req.requestType}
-                    </span>
-                    <span className="text-xs text-slate-500">Target: {req.desiredTiming}</span>
-                    <span className="text-xs text-slate-400">· Submitted {req.submittedDate}</span>
+          requests.map((req) => {
+            const step = progressStep(req);
+            return (
+              <article key={req.requestId} className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1 max-w-3xl">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">{req.requestType}</span>
+                      <span className="text-slate-500">{req.desiredTiming === 'Flexible' ? 'Timing flexible' : `Wanted by ${req.desiredTiming}`}</span>
+                      <span className="text-slate-400">· Sent {req.submittedDate} · {req.requestId}</span>
+                    </div>
+                    <h3 className="text-sm font-semibold text-slate-900">{req.details}</h3>
                   </div>
-                  <p className="text-sm font-medium text-slate-900 pt-1">{req.details}</p>
-                </div>
-
-                <div className="text-right space-y-1">
-                  <span
-                    className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${
-                      req.founderStage === 'Needs clarification'
-                        ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                        : req.founderStage === 'Intros Scheduled' || req.founderStage === 'Outreach In Progress'
-                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                        : 'bg-slate-100 text-slate-700 border border-slate-200'
-                    }`}
-                  >
-                    {req.founderStage === 'Needs clarification' ? (
-                      <AlertCircle className="w-3.5 h-3.5" />
-                    ) : (
-                      <Clock className="w-3.5 h-3.5" />
-                    )}
-                    {req.founderStage}
-                  </span>
                   <div className="text-[11px] text-slate-500">{req.assignedLead}</div>
                 </div>
-              </div>
 
-              {req.glilotStatus === 'Needs clarification' && (
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900 flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                  <div>
-                    <strong>Action Needed:</strong> Your Glilot Value Creation lead needs additional narrowing criteria (e.g., preferred industry, company size, or flexibility on timing) to expand vetted executive matches.
-                  </div>
-                </div>
-              )}
+                {/* Progress */}
+                <ol className="grid grid-cols-4 gap-1.5" aria-label="Progress">
+                  {STEPS.map((label, i) => (
+                    <li key={label} className="space-y-1">
+                      <div className={`h-1.5 rounded-full ${i <= step ? 'bg-emerald-500' : 'bg-slate-200'}`} />
+                      <div className={`text-[11px] ${i === step ? 'font-semibold text-slate-900' : i < step ? 'text-slate-600' : 'text-slate-400'}`}>
+                        {label}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
 
-              {/* Anonymized Opportunity Preview (RBAC-Safe) */}
-              <div className="grid md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-                <div>
-                  <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 mb-2">
-                    <Users className="w-3.5 h-3.5 text-emerald-600" />
-                    Anonymized Vetted Network Matches ({req.vettedOpportunityCount})
+                <p className="text-sm text-slate-700">{statusSentence(req)}</p>
+
+                {req.glilotStatus === 'Needs clarification' && (
+                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900 flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <strong>We need a bit more from you.</strong> Tell your Glilot lead the industry, company size or timing you prefer, and we can find more people.
+                    </div>
                   </div>
-                  {req.anonymizedCandidates.length === 0 ? (
-                    <p className="text-xs text-slate-500 italic">
-                      Active introductions are already in progress or Glilot is sourcing fresh executives matching your criteria.
-                    </p>
-                  ) : (
-                    <div className="space-y-1.5">
-                      {req.anonymizedCandidates.map((c, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center justify-between text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"
-                        >
-                          <div>
-                            <span className="font-semibold text-slate-800">{c.roleCategory}</span>
-                            <span className="text-slate-400"> · {c.tier} Network</span>
-                          </div>
-                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                            {c.matchBand}
-                          </span>
+                )}
+
+                {(req.anonymizedCandidates.length > 0 || req.confirmedIntros.length > 0) && (
+                  <div className="grid md:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+                    {req.anonymizedCandidates.length > 0 && (
+                      <div>
+                        <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 mb-2">
+                          <Users className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                          Who we found (names hidden until they agree)
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 mb-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-sky-600" />
-                    Confirmed Introductions ({req.confirmedIntros.length}) · Pending Opt-In ({req.pendingConsentCount})
-                  </div>
-                  {req.confirmedIntros.length === 0 ? (
-                    <div className="text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-200 rounded-lg p-3">
-                      {req.pendingConsentCount > 0
-                        ? `${req.pendingConsentCount} executive intro(s) awaiting double opt-in confirmation. Executive identity will unlock here automatically once booked.`
-                        : 'No meetings booked yet. Your Glilot partner will request double opt-in from vetted executives.'}
-                    </div>
-                  ) : (
-                    <div className="space-y-1.5">
-                      {req.confirmedIntros.map((ci) => (
-                        <div
-                          key={ci.id}
-                          className="text-xs bg-sky-50 border border-sky-200 rounded-lg px-3 py-2 space-y-0.5"
-                        >
-                          <div className="font-semibold text-sky-950">{ci.displayTitle}</div>
-                          <div className="text-[11px] text-sky-700">{ci.status} · {ci.date}</div>
+                        <ul className="space-y-1.5">
+                          {req.anonymizedCandidates.map((c, idx) => (
+                            <li key={idx} className="flex items-center justify-between text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                              <span>
+                                <span className="font-semibold text-slate-800">{c.roleCategory}</span>
+                                {c.tier === 'VIP' && <span className="text-slate-500"> · senior network</span>}
+                              </span>
+                              <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">{c.matchBand}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {req.confirmedIntros.length > 0 && (
+                      <div>
+                        <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 mb-2">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
+                          Your meetings
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))
+                        <ul className="space-y-1.5">
+                          {req.confirmedIntros.map((ci) => (
+                            <li key={ci.id} className="text-xs bg-sky-50 border border-sky-200 rounded-lg px-3 py-2 space-y-0.5">
+                              <div className="font-semibold text-sky-950">{ci.displayTitle}</div>
+                              <div className="text-[11px] text-sky-700">{ci.status} · {ci.date}</div>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })
         )}
-      </div>
+      </section>
     </div>
   );
 }
