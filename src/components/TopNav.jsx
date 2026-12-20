@@ -6,7 +6,7 @@ export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, toke
   const isFounder = user.role === 'founder';
   return (
     <header className="bg-glilot-navy text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow">
             <Sparkles className="w-5 h-5 text-white" />
@@ -20,12 +20,12 @@ export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, toke
             </div>
             <p className="text-xs text-slate-400">
               {isFounder ? 'Your company only' : <>Dataset: <span className="text-slate-200">{dataSourceLabel}</span></>}
-              {storageMode === 'memory' && <span className="ml-2 text-amber-300">Demo storage not connected: edits reset on redeploy</span>}
+              {storageMode === 'memory' && <span title="Edits reset on redeploy" className="ml-2 text-amber-300">Demo storage off</span>}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
           <label
             title="Every hold, follow-up and stale-intro rule is evaluated as of this date"
             className="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs"
@@ -43,7 +43,7 @@ export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, toke
           <div className="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs">
             {isFounder ? <Building2 className="w-3.5 h-3.5 text-sky-400" /> : <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />}
             <span className="text-slate-100 font-medium">{user.name}</span>
-            <span className="text-slate-400 hidden md:inline">{user.email}</span>
+            <span className="text-slate-400 hidden 2xl:inline">{user.email}</span>
           </div>
 
           {!isFounder && (

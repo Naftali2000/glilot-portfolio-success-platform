@@ -93,11 +93,11 @@ export default function App() {
 
   const state = internal?.state;
   const INTERNAL_TABS = [
-    { id: 'triage', label: 'Request Triage & AI Matching', icon: LayoutDashboard },
-    { id: 'obert', label: `Obert Queue (${state?.obertQueue?.length || 0})`, icon: Send },
-    { id: 'datalab', label: 'Live Data Lab (.xlsx / Notes)', icon: Database },
-    { id: 'insights', label: 'Network & Catch-Up Signals', icon: Sparkles },
-    { id: 'architecture', label: 'Architecture, Cost & Access', icon: Layers }
+    { id: 'triage', label: 'Requests & matching', icon: LayoutDashboard, count: state?.portfolioRequests?.length },
+    { id: 'obert', label: 'Outreach queue', icon: Send, count: state?.obertQueue?.length || 0 },
+    { id: 'insights', label: 'Catch-ups & signals', icon: Sparkles },
+    { id: 'datalab', label: 'Data lab', icon: Database },
+    { id: 'architecture', label: 'How it works', icon: Layers }
   ];
 
   return (
@@ -146,7 +146,7 @@ export default function App() {
         ) : (
           state && (
             <>
-              <nav className="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm">
+              <nav role="tablist" aria-label="Console sections" className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
                 {INTERNAL_TABS.map((t) => {
                   const Icon = t.icon;
                   const active = internalTab === t.id;
@@ -154,6 +154,8 @@ export default function App() {
                     <button
                       key={t.id}
                       type="button"
+                      role="tab"
+                      aria-selected={active}
                       onClick={() => setInternalTab(t.id)}
                       className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
                         active ? 'bg-glilot-navy text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -161,6 +163,11 @@ export default function App() {
                     >
                       <Icon className={`w-3.5 h-3.5 ${active ? 'text-emerald-400' : 'text-slate-400'}`} />
                       {t.label}
+                      {t.count !== undefined && (
+                        <span className={`ml-0.5 min-w-[1.25rem] px-1.5 py-px rounded-full text-[10px] tabular-nums ${active ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                          {t.count}
+                        </span>
+                      )}
                     </button>
                   );
                 })}

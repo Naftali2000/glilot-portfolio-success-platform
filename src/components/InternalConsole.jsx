@@ -351,7 +351,7 @@ export default function InternalConsole({
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-glilot-navy hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition disabled:opacity-60"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                    {analyzingReq ? 'Running Gemini...' : 'Run Gemini Synthesis'}
+                    {analyzingReq ? 'Analyzing…' : 'Analyze with AI'}
                   </button>
                 </div>
               </div>
@@ -412,7 +412,7 @@ export default function InternalConsole({
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  Guardrail-Cleared Opportunities ({currentMatch.eligible.length})
+                  Cleared to introduce ({currentMatch.eligible.length})
                 </h3>
                 <span className="text-[11px] text-slate-500">
                   Ranked by recency-weighted notes, buyer role, vertical &amp; timing
@@ -423,7 +423,7 @@ export default function InternalConsole({
                 <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-5 text-xs text-amber-950 space-y-1">
                   <div className="font-bold flex items-center gap-1.5">
                     <AlertTriangle className="w-4 h-4 text-amber-600" />
-                    No Fresh Guardrail-Cleared Executives Available
+                    No executives are cleared for this request right now
                   </div>
                   <p>
                     All relevant executives in the current dataset are either already in flight (Pending / Meeting Booked), recently changed roles, or protected by commercial guardrails — see the <strong>Blocked / Suppressed Audit Log</strong> below. Recommend clarifying scope with the founder or sourcing net-new advisors.
@@ -535,7 +535,7 @@ export default function InternalConsole({
                         className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 inline-flex items-center gap-1"
                       >
                         <FileText className="w-3 h-3" />
-                        {isExpanded ? 'Hide Full Note & Engagement Timeline' : `Inspect All ${m.execNotes.length} Notes & History`}
+                        {isExpanded ? 'Hide notes and history' : `Show ${m.execNotes.length} notes and history`}
                         {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                       </button>
 
@@ -577,7 +577,7 @@ export default function InternalConsole({
                 <div className="bg-rose-50/80 px-4 py-3 border-b border-rose-200 flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
                     <ShieldAlert className="w-4 h-4 text-rose-600" />
-                    Deterministic Guardrail Audit Log — Suppressed / In-Flight ({currentMatch.blockedRelevant.length})
+                    Blocked or on hold ({currentMatch.blockedRelevant.length})
                   </h3>
                   <span className="text-[11px] text-rose-700">
                     Hard rules block outreach regardless of keyword/semantic score

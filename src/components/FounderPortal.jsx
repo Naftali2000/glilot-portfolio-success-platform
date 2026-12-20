@@ -107,7 +107,7 @@ export default function FounderPortal({
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 transition"
             >
               <Shield className="w-4 h-4 text-emerald-400" />
-              {showRbacDrawer ? 'Hide RBAC Policy' : 'Inspect RBAC Shield'}
+              {showRbacDrawer ? 'Hide access rules' : 'What I can see'}
             </button>
             <button
               type="button"

@@ -29,7 +29,7 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Send className="w-4 h-4 text-emerald-600" />
-              Simulated Obert Outbound Queue & Outcome Callbacks
+              Outreach queue (simulated Obert export)
             </h2>
             <p className="text-xs text-slate-500 mt-1 max-w-3xl">
               No real emails are sent. Only the partner who owns the relationship can approve an intro; the server re-checks every guardrail at approval time. Each approved intro gets an <strong>idempotency key</strong> and an Engagement History row, so it can never be exported twice. Marking an item <strong>Meeting Booked</strong> reveals the executive to the founder.
@@ -46,9 +46,9 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
       {obertQueue.length === 0 ? (
         <div className="bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center space-y-2">
           <ShieldAlert className="w-8 h-8 text-slate-400 mx-auto" />
-          <div className="text-sm font-semibold text-slate-700">Obert Export Queue is Empty</div>
+          <div className="text-sm font-semibold text-slate-700">Nothing queued yet</div>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Go to the <strong>Request Triage &amp; Matching</strong> tab, select an eligible executive match, review the AI-generated outreach draft, and click <strong>Approve</strong> (or send it to the owner for approval).
+            Go to the <strong>Requests &amp; matching</strong> tab, select an eligible executive match, review the AI-generated outreach draft, and click <strong>Approve</strong> (or send it to the owner for approval).
           </p>
         </div>
       ) : (
