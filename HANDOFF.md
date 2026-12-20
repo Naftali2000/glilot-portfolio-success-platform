@@ -41,11 +41,17 @@ Demo accounts: `admin@glilot.demo`, `partner.a|b|c@glilot.demo`, `founder@<compa
   - Header is now a light/dark bar inside the content area (`TopNav.jsx`).
   - Tests and build pass, and there's no horizontal scroll at 390px or 1440px. **Not yet verified on the live deploy after this push.**
 
+- Dec 20, on Naftali's computer:
+  - Live deploy checked: the sidebar, Overview charts and tables are live; no API key in the bundle.
+  - **Glilot logo** from glilotcapital.com (`src/components/GlilotLogo.jsx`): mark in the header and sidebar, wordmark on sign-in, favicon.
+  - **Security pass** done (`api/_lib/security.js`): per-IP and per-account login limits; founder request spam limits and caps; write limits and data caps on the internal API; uploads sanitized; one daily AI cap that also covers background note reading; prompt inputs clipped and founder text fenced as data; `/api/auth` GET shows storage and AI health only to the Glilot team; CSP, HSTS and other headers in `vercel.json` (theme script moved to `public/theme-init.js`); `xlsx` upgraded to SheetJS 0.20.3, so `npm audit` is clean. 47 tests.
+  - **Submission email** rewritten; screenshots in `docs/screenshots/`.
+
 ## Pending
 
-1. **Check the live deploy** of this push on a real phone (iPhone + Android) and on desktop.
-2. **Glilot logo** in the header and sign-in. The official site is glilotcapital.com (glilot.com is a parked domain). It was blocked in the cloud sandbox. `BrandMark` in `TopNav.jsx` is the single place to swap in the logo; `Login.jsx` uses its own mark.
-3. **Security audit**, as Naftali asked. Cover these, then fix what's needed:
+1. Check the live deploy on a real phone (iPhone + Android).
+2. ~~Glilot logo~~ done.
+3. ~~Security audit~~ done (original checklist kept below for reference):
    - rate limiting and spam on `/api/auth` (login brute force), `/api/founder` (submitRequest) and `/api/ai` (Gemini cost abuse);
    - auth and role checks on every endpoint in `api/`;
    - the API key never reaches the browser (check the built bundle for `GEMINI`);
@@ -56,5 +62,5 @@ Demo accounts: `admin@glilot.demo`, `partner.a|b|c@glilot.demo`, `founder@<compa
    - `npm audit` (the `xlsx` package has known advisories; parsing happens in the browser only);
    - the size of the Data lab upload and dataset replace.
 4. **Findings/insights view** (parked by Naftali): blocked counts and reasons, strongest and unmatched requests. The Overview charts cover part of this; consider a presentation slide.
-5. **Submission email polish**: `SUBMISSION_EMAIL.md`. Add the new screenshots and the Overview/charts to the demo script.
+5. ~~Submission email polish~~ done.
 6. Optional: code-split recharts (the bundle is over 500 kB), and finish converting `NetworkInsights.jsx` and `ArchitectureTab.jsx` to shadcn Card/Badge.

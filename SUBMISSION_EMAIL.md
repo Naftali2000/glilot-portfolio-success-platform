@@ -1,40 +1,46 @@
-Subject: Re: AI & Business Solutions Specialist – Practical Assignment Submission (Naftali Zuckerman)
+Subject: AI & Business Solutions Specialist: Practical Assignment (Option 3), Naftali Zuckerman
 
-Hi [Recruiter / Hiring Team Name],
+Hi [Name],
 
-Thank you for the opportunity to work on this assignment. I selected **Option 3: External-Facing Portfolio Success Platform** and built a functional dual-interface prototype (**Glilot+ Portfolio Success**) using all five sheets of the provided dataset.
+Thank you for the opportunity. I chose **Option 3, the founder-facing Portfolio Success Platform**, and built **Glilot+**: a working prototype with a founder portal and an internal Value Creation console, running on all five sheets of the dataset you sent.
 
-### 1. Working Prototype & 60-Second Guided Exploration
-* **Live Prototype URL:** https://glilot-portfolio-success-platform.vercel.app
-* **Access / Demo Credentials:** No purchase or API key needed. Sign in with one click from the login page, or use any account below with password `glilot-demo`:
-  * **Glilot team:** `admin@glilot.demo`, `partner.a@glilot.demo`, `partner.b@glilot.demo`, `partner.c@glilot.demo`
-  * **Founders:** `founder@accesspilot.demo`, `founder@agentfence.demo`, `founder@codebeacon.demo` (one per portfolio company)
-* **Recommended 4-Step Test:**
-  1. **Guardrails (Partner A):** Open `R01` (*AccessPilot*). `E13` is re-opened after her audit while `E20` is blocked because he chose an incumbent; open `R04` (advice only) and `E20` is allowed with a caution. Compare `R06` (*AgentProof*) and `R02` (*AgentFence*) for `E12` and `E23`.
-  2. **Reworded data (Live Data Lab):** Use the preset that has `E01` ask for no contact in new wording, or write your own note in any phrasing. Each note is read into structured signals, so the block appears without any sentence-matching. Then move the **As of** date in the header to February 2027 and watch the February holds (`E03`, `E26`) lift.
-  3. **Approval and Obert:** As Partner B, draft an intro for `E01` on `R01`: it goes to Partner A for approval. Sign in as Partner A, approve it in the **Obert Queue**, and set the callback to **Meeting Booked**.
-  4. **Founder isolation:** Sign in as `founder@accesspilot.demo`. The confirmed intro now shows, while notes, do-not-contact flags and other companies' requests are never sent to the founder's browser.
+**Live prototype:** https://glilot-portfolio-success-platform.vercel.app
+No setup is needed. The sign-in page has one-click buttons for every role. To sign in by email instead, the password for every demo account is `glilot-demo` (for example `partner.a@glilot.demo` or `founder@accesspilot.demo`).
+
+Five screenshots are attached: sign-in, Overview, Requests & matching, the founder portal, and the phone layout.
 
 ---
 
-### 2. Approach, Architecture & Key Trade-Offs
-* **Core thesis: AI reads, code decides.** Glilot's executive network is a high-trust asset; one duplicate intro (`E04`, `E23`) or ignored do-not-contact (`E07`) costs relationship capital. The AI reads each meeting note once into structured signals (contact status, hold dates, topics wanted or rejected, budget, incumbents, role changes). Deterministic guardrails read only those signals plus engagement history, run against an "as of" date, and are re-checked on the server at submission and approval. The AI only drafts for cleared executives and cannot override a block.
-* **Tech stack:** React + Vite + Tailwind; Vercel serverless functions; Upstash Redis for shared state, AI-signal cache and rate limits; Gemini API (`gemini-3.5-flash-lite`, falling back to `gemini-3.8-flash`). Without an AI key, a rule-based reader and templates keep everything working.
-* **Security:** signed HttpOnly sessions with server-enforced roles; founders can only reach a founder API that builds their view server-side; owner-only approvals with an audit log; the AI endpoint takes IDs only and builds prompts server-side, with Redis-backed rate limits and a daily cap. Production would use a billing-enabled Gemini key (prompts not used for training) or an enterprise zero-retention agreement.
-* **Cost:** each note is read once (cached by content hash), and only the top six cleared candidates reach the synthesis prompt; at 500 executives, 500 new notes and 100 requests a month that is roughly USD 1 a month.
-* **Who sees what (say this in the demo):** every account only receives the data its role is allowed to see, and the server enforces it on every request, not the browser. A founder account gets a view built on the server with only its own company's requests and anonymized matches; executive names appear only after the executive agrees to meet. Partners can approve intros only for relationships they own. All demo accounts use the password `glilot-demo`, and the sign-in page has one-click buttons for each role.
-* **Reliability:** 44 automated tests cover every planted trap, reworded notes, holds expiring by date, and the permission checks.
-* **Trade-offs:** one shared demo dataset (the admin account can reset it); demo accounts rather than SSO; the rule-based fallback reader covers common phrasings only, which is why the AI reader is the primary path.
+### 1. A five-minute walkthrough
+
+1. **Overview (Value Creation Lead).** One page shows every open request, who can be introduced, which intros are waiting for approval, and why people are held back (topic on hold, do-not-contact, a vendor just chosen, an intro already in flight). Click any row to open that request.
+2. **Guardrails (Requests & matching).** Open `R01` for AccessPilot. `E13` is cleared again because her note says the audit is done, while `E20` is held back because he just chose an incumbent. Open `R04` (advice only) and `E20` comes back with a caution. Compare `R06` and `R02` for `E12` and `E23` to see the duplicate-intro rule.
+3. **Reworded data (Data lab).** Use the preset that has `E01` ask for no contact in new wording, or type your own note. Each note is read into structured signals, so the hold appears without any sentence matching. Then move the **As of** date to February 2027 and watch the February holds on `E03` and `E26` lift.
+4. **Approval (Outreach queue).** As Partner B, draft an intro to `E01` on `R01`. It goes to Partner A, who owns that relationship, for approval. Sign in as Partner A, approve it, and set the Obert callback to **Meeting Booked**.
+5. **Founder view.** Sign in as AccessPilot. The founder sees a five-step timeline for each request, and the executive's name appears only once the meeting is booked. Notes, do-not-contact flags and other companies' requests are never sent to the founder's browser.
 
 ---
 
-### 3. Integrations, Success Metrics, Limitations & Next Steps
-* **Assumptions & Integrations:** Modeled **Affinity** as the inbound CRM system of record (profiles, owners, tiers, timestamped notes via API/webhook sync) and **Obert** as the outbound sequencing layer receiving idempotent JSON webhooks (`obert_<Portfolio>_<Exec>_<Request>`) and returning status callbacks (`Sent` → `Replied` → `Meeting Booked`).
-* **Measurable Business KPIs:** Intro-to-meeting conversion rate, median request-to-intro turnaround time (target <48h), 0% DNC/duplicate outreach violations, overdue VIP catch-up SLA compliance, and founder portal engagement.
-* **Limitations:** shared demo dataset rather than per-tenant Postgres; demo accounts rather than SSO; no live email, calendar or job-change feeds (which would flag transitions like `E09` automatically).
-* **Recommended Next Steps:** (1) Connect the read-only Affinity API, move to Postgres with row-level security, and add SSO/OIDC; (2) add pgvector semantic pre-retrieval + incremental note-delta processing for 5,000+ executive scale; (3) enable Slack Partner approval digests and live Obert webhook callbacks.
+### 2. Approach and key decisions
 
-Looking forward to walking through the solution and discussing the architecture in detail.
+* **AI reads, code decides.** Glilot's network is a high-trust asset: one duplicate intro (`E04`, `E23`) or one ignored do-not-contact (`E07`) costs relationship capital. So the AI reads each meeting note once into structured signals (contact status, hold dates, topics wanted or declined, budget, incumbents, role changes). Deterministic rules read only those signals and the engagement history, against an "as of" date, and the server checks them again when an intro is submitted and when it is approved. The AI drafts only for people the rules cleared, and it cannot override a hold.
+* **Stack.** React, Vite, Tailwind and shadcn/ui; Vercel serverless functions; Upstash Redis for shared state, the AI-signal cache and rate limits; Gemini (`gemini-3.5-flash-lite`, falling back to `gemini-3.8-flash`). Without an AI key, a rule-based reader and templates keep everything working.
+* **Who sees what.** Every role receives only the data it is allowed to see, enforced on the server for each request. Founders reach a separate founder API that builds their view on the server. Partners can approve intros only for relationships they own, and every action is written to an audit log.
+* **Security.** Signed HttpOnly, Secure, SameSite session cookies with roles inside the signed token; rate limits on sign-in, founder requests, data changes and AI calls, plus one daily AI spending cap; caps on stored data and on any text that reaches a prompt, with founder and note text marked as data rather than instructions; prompts built only on the server from IDs, so the AI key never reaches the browser; and security headers (CSP, HSTS, frame blocking). `npm audit` is clean.
+* **Cost.** Each note is read once and cached by content hash, and only the top six cleared candidates reach the analysis prompt. At 500 executives, 500 new notes and 100 requests a month, that is roughly USD 1 a month.
+* **Reliability.** 47 automated tests cover every planted trap in the data, reworded notes, holds that expire by date, permissions, and the abuse limits.
+* **Trade-offs.** One shared demo dataset (the Value Creation Lead can reset it) and demo accounts rather than SSO. The rule-based fallback reader covers common phrasings only, which is why the AI reader is the main path.
+
+---
+
+### 3. Integrations, metrics and next steps
+
+* **Integrations.** I modeled **Affinity** as the CRM of record (profiles, owners, tiers and dated notes, synced by API or webhook) and **Obert** as the outbound layer: it receives idempotent JSON payloads (`obert_<Portfolio>_<Exec>_<Request>`) and sends back status callbacks (Sent, Replied, Meeting Booked).
+* **Metrics.** Intro-to-meeting conversion, median time from request to intro (target under 48 hours), zero do-not-contact or duplicate-outreach violations, on-time VIP catch-ups, and founder portal use.
+* **Limitations.** A shared demo dataset rather than per-tenant Postgres; demo accounts rather than SSO; no live email, calendar or job-change feeds (which would catch moves like `E09` automatically).
+* **Next steps.** (1) Connect the Affinity API read-only, move to Postgres with row-level security, and add SSO. (2) Add semantic retrieval and incremental note processing for a network of 5,000+ executives. (3) Send partner approvals as a Slack digest and connect live Obert callbacks.
+
+I'd be glad to walk you through it and go deeper on any part of the design.
 
 Best regards,
 Naftali Zuckerman
