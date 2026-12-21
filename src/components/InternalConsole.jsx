@@ -44,18 +44,9 @@ function jumpToExec(id) {
 const REQUEST_STATUSES = ['New', 'In review', 'Needs clarification', 'Matched', 'Completed'];
 const OWNERS = ['Unassigned', 'Partner A', 'Partner B', 'Partner C'];
 
-function StepBadge({ n }) {
-  return (
-    <span className="size-5 rounded-full bg-primary text-primary-foreground text-[11px] font-semibold flex items-center justify-center tabular-nums" aria-hidden="true">
-      {n}
-    </span>
-  );
-}
-
 function StepLabel({ n, text }) {
   return (
     <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-      <StepBadge n={n} />
       {text}
     </div>
   );
@@ -489,7 +480,6 @@ export default function InternalConsole({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-                  <StepBadge n={2} />
                   <ShieldCheck className="w-4 h-4 text-muted-foreground" />
                   Who we can introduce ({currentMatch.eligible.length})
                 </h3>
@@ -503,7 +493,7 @@ export default function InternalConsole({
                   <AlertTriangle className="text-amber-600" />
                   <AlertTitle>No one is cleared for this request right now</AlertTitle>
                   <AlertDescription>
-                    Everyone relevant is already in an intro, recently changed roles, or is protected by a hold. See step 3 below.
+                    Everyone relevant is already in an intro, recently changed roles, or is protected by a hold. See who is held back, and why, below.
                     Ask the founder to widen the brief, or source new advisors.
                   </AlertDescription>
                 </Alert>
@@ -630,7 +620,6 @@ export default function InternalConsole({
               <Card className="gap-0 py-0 overflow-hidden">
                 <div className="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                    <StepBadge n={3} />
                     <ShieldAlert className="w-4 h-4 text-muted-foreground" />
                     Held back, and why ({currentMatch.blockedRelevant.length})
                   </h3>

@@ -70,13 +70,19 @@ export default function MatchMap({ match, onPickExec }) {
     </div>
   );
 
-  const BranchCard = ({ b, style, className = '' }) => {
+  const [hotPerson, setHotPerson] = useState(null);
+  // Plain render calls (not nested components) so elements persist and the
+  // hover transitions run. Hovering a branch card switches to it.
+  const branchCard = (b, style, className = '') => {
     const Icon = b.icon;
     const on = branch === b.id;
     return (
       <button
+        key={b.id}
         type="button"
         onClick={() => setBranch(b.id)}
+        onMouseEnter={() => setBranch(b.id)}
+        onFocus={() => setBranch(b.id)}
         aria-pressed={on}
         data-branch={b.id}
         style={style}
@@ -93,15 +99,21 @@ export default function MatchMap({ match, onPickExec }) {
     );
   };
 
-  const PersonPill = ({ m, style, className = '' }) => {
+  const personPill = (m, i, style, className = '') => {
     const { chip, title } = personLabel(m, branch);
+    const id = m.executive['Executive ID'];
     return (
       <button
+        key={`${branch}-${id}`}
         type="button"
-        onClick={() => onPickExec(m.executive['Executive ID'])}
+        onClick={() => onPickExec(id)}
+        onMouseEnter={() => setHotPerson(i)}
+        onMouseLeave={() => setHotPerson((h) => (h === i ? null : h))}
+        onFocus={() => setHotPerson(i)}
+        onBlur={() => setHotPerson((h) => (h === i ? null : h))}
         title={`${m.executive.Name}, ${m.executive.Role} at ${m.executive.Company}. ${title}`}
-        style={style}
-        className={`map-person group flex items-center gap-2 min-w-0 rounded-full pr-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
+        style={{ ...style, animationDelay: `${i * 45}ms` }}
+        className={`map-person map-in group flex items-center gap-2 min-w-0 rounded-full pr-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
       >
         <span className={`map-dot size-2.5 shrink-0 rounded-full ${branch === 'cleared' ? 'bg-brand' : 'bg-amber-500'}`} aria-hidden="true" />
         <span className="min-w-0 leading-tight">
@@ -163,39 +175,37 @@ export default function MatchMap({ match, onPickExec }) {
               ))}
               {spots.map((p, i) => (
                 <path
-                  key={i}
+                  key={`${branch}-${i}`}
                   d={curve(cardX + cardW, branchY[branch], p.x, p.y)}
+                  pathLength="1"
                   fill="none"
                   stroke={`url(#${branch === 'cleared' ? 'mm-lit' : 'mm-held'})`}
-                  strokeWidth="1"
-                  opacity="0.75"
+                  strokeWidth={hotPerson === i ? 2.2 : 1}
+                  opacity={hotPerson === null ? 0.75 : hotPerson === i ? 1 : 0.25}
+                  className={`map-draw ${hotPerson === i ? 'map-line-on' : ''}`}
+                  style={{ animationDelay: `${i * 45}ms` }}
                 />
               ))}
             </svg>
 
             <div className="absolute flex flex-col items-center gap-3 -translate-x-1/2 -translate-y-1/2" style={{ left: orbX, top: orbY }}>
               <div className="absolute bottom-full mb-3 w-48">{header}</div>
-              <Orb size={orbR * 2} />
+              <Orb size={orbR * 2} className={hotPerson !== null ? 'orb-hot' : ''} />
               <div className="absolute top-full mt-3 w-40">{footer}</div>
             </div>
 
-            {branches.map((b) => (
-              <BranchCard key={b.id} b={b} className="absolute" style={{ left: cardX, top: branchY[b.id] - cardH / 2, width: cardW, height: cardH }} />
-            ))}
+            {branches.map((b) => branchCard(b, { left: cardX, top: branchY[b.id] - cardH / 2, width: cardW, height: cardH }, 'absolute'))}
 
             {people.length === 0 ? (
               <p className="absolute text-xs text-muted-foreground -translate-y-1/2" style={{ left: fanX, top: H / 2, right: 0 }}>
                 {branch === 'cleared' ? 'No one is cleared for this request right now.' : 'No one relevant is held back.'}
               </p>
             ) : (
-              people.map((m, i) => (
-                <PersonPill
-                  key={m.executive['Executive ID']}
-                  m={m}
-                  className="absolute -translate-y-1/2 -translate-x-[5px]"
-                  style={{ left: spots[i].x, top: spots[i].y, maxWidth: W - spots[i].x }}
-                />
-              ))
+              people.map((m, i) =>
+                <div key={`${branch}-${m.executive['Executive ID']}`} className="absolute -translate-y-1/2 -translate-x-[5px]" style={{ left: spots[i].x, top: spots[i].y, maxWidth: W - spots[i].x }}>
+                  {personPill(m, i, {}, 'max-w-full')}
+                </div>
+              )
             )}
           </div>
         ) : (
@@ -206,13 +216,13 @@ export default function MatchMap({ match, onPickExec }) {
               {footer}
             </div>
             <div className="grid grid-cols-2 gap-2">
-              {branches.map((b) => <BranchCard key={b.id} b={b} />)}
+              {branches.map((b) => branchCard(b))}
             </div>
             <div className="space-y-2.5 border-l border-border pl-3 ml-1">
               {people.length === 0 ? (
                 <p className="text-xs text-muted-foreground">{branch === 'cleared' ? 'No one is cleared for this request right now.' : 'No one relevant is held back.'}</p>
               ) : (
-                people.map((m) => <PersonPill key={m.executive['Executive ID']} m={m} className="w-full -ml-[17px]" />)
+                people.map((m, i) => personPill(m, i, {}, 'w-full -ml-[17px]'))
               )}
             </div>
           </div>

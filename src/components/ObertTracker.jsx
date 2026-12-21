@@ -198,7 +198,7 @@ export default function ObertTracker({ obertQueue, user, onDecide, onUpdateObert
                 partner who owns the relationship, then goes out through Obert.
               </EmptyDescription>
             </EmptyHeader>
-            <ol className="text-left text-xs text-muted-foreground space-y-1 list-decimal list-inside max-w-sm">
+            <ol className="text-left text-xs text-muted-foreground space-y-1 list-disc list-inside max-w-sm">
               <li>As <strong className="text-foreground font-medium">Partner B</strong>, open <span className="font-mono">R01</span> and draft an intro to <span className="font-mono">E01</span>.</li>
               <li>Sign in as <strong className="text-foreground font-medium">Partner A</strong>, who owns that relationship, and approve it.</li>
               <li>Mark the reply <strong className="text-foreground font-medium">Meeting Booked</strong>. AccessPilot now sees the name.</li>

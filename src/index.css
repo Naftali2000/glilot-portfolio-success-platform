@@ -616,3 +616,45 @@ footer { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 .pm-node-on .pm-dot { outline: 2px solid var(--brand); outline-offset: 3px; }
 .pm-node { transition: filter 0.15s ease; }
 .pm-node:hover { filter: brightness(1.15); }
+
+/* ==== Hover motion: things react as the pointer moves over them ========= */
+.pm-node { transition: transform 0.25s cubic-bezier(.2,.8,.2,1), opacity 0.25s ease, filter 0.25s ease; }
+.pm-node .pm-dot { transition: transform 0.25s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s ease; }
+.pm-node-hot { transform: scale(1.12); }
+.pm-node-hot .pm-dot { transform: scale(1.35); box-shadow: 0 0 0 3px oklch(0.6 0.2 266 / 0.25), 0 0 26px 2px oklch(0.6 0.22 266 / 0.9); }
+.pm-node-dim { opacity: 0.45; }
+.pm-line { transition: stroke-opacity 0.25s ease, stroke-width 0.25s ease; }
+.pm-line-flow { stroke-dasharray: 6 6; animation: line-flow 0.9s linear infinite; }
+@keyframes line-flow { to { stroke-dashoffset: -12; } }
+.orb .orb-core { transition: box-shadow 0.35s ease, transform 0.35s ease; }
+.orb-hot .orb-core { transform: scale(1.04); box-shadow: 0 0 0 1px oklch(0.8 0.15 266 / 0.5), 0 0 70px 4px oklch(0.55 0.24 266 / 0.85), inset 0 -8px 18px oklch(0.15 0.08 266 / 0.6); }
+.orb-core { animation: orb-breathe 5s ease-in-out infinite; }
+@keyframes orb-breathe { 50% { filter: brightness(1.12); } }
+
+.map-branch { transition: transform 0.25s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease; }
+.map-branch:hover, .map-branch-on { transform: translateX(4px) scale(1.03); }
+.map-in { animation: map-in 0.35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes map-in { from { opacity: 0; transform: translateX(-12px); } }
+.map-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: map-draw 0.5s ease-out forwards; transition: opacity 0.2s ease, stroke-width 0.2s ease; }
+@keyframes map-draw { to { stroke-dashoffset: 0; } }
+.map-person { transition: transform 0.2s cubic-bezier(.2,.8,.2,1), filter 0.2s ease; }
+.map-person:hover, .map-person:focus-visible { transform: translateX(3px) scale(1.05); filter: brightness(1.2); }
+.map-person:hover .map-dot { transform: scale(1.5); }
+.map-dot { transition: transform 0.2s ease; }
+
+/* Panels, tiles and rows light up under the pointer. */
+.dark .glass-panel, .dark [data-slot='card'] { transition: border-color 0.3s ease, box-shadow 0.3s ease; }
+.dark .glass-panel:hover, .dark main [data-slot='card']:hover {
+  border-color: oklch(0.75 0.14 266 / 0.32) !important;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 18px 50px -28px oklch(0 0 0 / 0.85), 0 0 40px -18px oklch(0.55 0.22 266 / 0.7);
+}
+.glass-bar > button { transition: transform 0.2s cubic-bezier(.2,.8,.2,1); }
+.glass-bar > button:hover { transform: translateY(-2px); }
+.dark .glass-bar > button:hover .text-2xl { text-shadow: 0 0 18px oklch(0.65 0.2 266 / 0.9); }
+.dark #request-detail ~ *, .dark main [data-slot='card'] .divide-y > button { transition: background 0.2s ease, box-shadow 0.2s ease; }
+.dark main [data-slot='card'] .divide-y > button:hover { box-shadow: inset 2px 0 0 oklch(0.65 0.2 266 / 0.8); background: oklch(0.45 0.15 266 / 0.12); }
+.toolbar-btn { transition: transform 0.2s cubic-bezier(.2,.8,.2,1), background 0.2s ease, color 0.2s ease; }
+.toolbar-btn:hover { transform: translateY(-1px); }
+[data-slot='button'], .pm-node, .map-branch, .map-person { -webkit-tap-highlight-color: transparent; }
+[data-slot='button']:active:not(:disabled) { transform: scale(0.97); }
+.dark [data-slot='button'] { transition: transform 0.15s ease, box-shadow 0.25s ease, filter 0.2s ease, border-color 0.2s ease; }

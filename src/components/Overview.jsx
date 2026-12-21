@@ -158,7 +158,7 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
           />
         </ChartCard>
 
-        <ChartCard title="Requests by status" description="Every founder request in the portfolio.">
+        <ChartCard title="Requests by status" description="Every founder request in the portfolio." className="xl:col-start-1 xl:row-start-2">
           <ChartContainer config={statusConfig} className="mx-auto aspect-square h-[230px]">
             <PieChart>
               <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel nameKey="key" />} />
@@ -193,14 +193,14 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
           </ul>
         </ChartCard>
 
-        <ChartCard title="Why people are held back" description={`${heldTotal} hold${heldTotal === 1 ? '' : 's'} across all requests. The rules always win over a high fit score.`}>
+        <ChartCard title="Why people are held back" description={`${heldTotal} hold${heldTotal === 1 ? '' : 's'} across all requests. The rules always win over a high fit score.`} className="xl:col-start-2 xl:row-start-2 xl:row-span-2">
           <BarList items={data.holds.map((h) => ({ label: h.reason, value: h.count }))} color="var(--color-slate-400)" ariaLabel="Reasons people are held back" onSelect={(i) => pick('hold', i.label, `held back: ${i.label}`)} selected={sel('hold')} />
         </ChartCard>
 
         <ChartCard
           title="Unmet demand"
           description="Topics executives asked about that no portfolio company covers yet. Click one to see who asked, in Catch-ups & signals."
-          className="md:col-span-2 xl:col-span-1"
+          className="md:col-span-2 xl:col-span-1 xl:col-start-1 xl:row-start-3"
         >
           {data.demand.length === 0 ? (
             <p className="text-sm text-muted-foreground py-10 text-center">No unmet demand in the current notes.</p>
@@ -220,7 +220,7 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
         </ChartCard>
 
 
-        <ChartCard title="Intro outcomes and impact" description="From the engagement history, including intros approved here.">
+        <ChartCard title="Intro outcomes and impact" description="From the engagement history, including intros approved here." className="md:col-span-2 xl:col-span-1 xl:col-start-3 xl:row-start-2 xl:row-span-2">
           <dl className="grid grid-cols-3 gap-3 pb-3 border-b">
             {data.impact.map((m) => (
               <div key={m.label} title={m.hint} className="min-w-0">

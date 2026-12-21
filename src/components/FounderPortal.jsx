@@ -314,7 +314,6 @@ export default function FounderPortal({
         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           {['You ask', 'We find people who fit', 'We ask them first', 'You meet the ones who say yes'].map((step, i, all) => (
             <li key={step} className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-muted text-foreground/80 font-semibold flex items-center justify-center tabular-nums">{i + 1}</span>
               {step}
               {i < all.length - 1 && <ChevronRight className="w-3.5 h-3.5 text-slate-300" aria-hidden="true" />}
             </li>
