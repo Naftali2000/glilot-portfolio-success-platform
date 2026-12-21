@@ -15,19 +15,19 @@ export default function ArchitectureTab({ tokenStats, storageMode, aiConfigured,
 
         <div className="grid sm:grid-cols-2 2xl:grid-cols-4 gap-3 pt-2 text-xs">
           <div className="bg-muted/50 border border-border rounded-xl p-3.5 space-y-1">
-            <div className="font-bold text-foreground">1. Data Ingestion</div>
+            <div className="font-bold text-foreground">Data Ingestion</div>
             <p className="text-muted-foreground">Excel upload or note entry today (Affinity sync in production) + founder intake. Stored server-side in Upstash Redis.</p>
           </div>
           <div className="bg-muted/50 border border-border rounded-xl p-3.5 space-y-1">
-            <div className="font-bold text-foreground">2. AI note reader → rules</div>
+            <div className="font-bold text-foreground">AI note reader → rules</div>
             <p className="text-muted-foreground">Notes become signals (cached by note hash, read once). Rules: do-not-contact, dated holds, incumbent locks, duplicates, stale pendings, wrong-topic.</p>
           </div>
           <div className="bg-muted/50 border border-border rounded-xl p-3.5 space-y-1">
-            <div className="font-bold text-foreground">3. Tiered Gemini AI</div>
+            <div className="font-bold text-foreground">Tiered Gemini AI</div>
             <p className="text-muted-foreground">Server-built prompts on <code>gemini-3.5-flash-lite</code> (fallback <code>gemini-3.8-flash</code>) for note reading, synthesis and drafts. Rule-based fallback if AI is off.</p>
           </div>
           <div className="bg-muted/50 border border-border rounded-xl p-3.5 space-y-1">
-            <div className="font-bold text-foreground">4. Approval → Obert</div>
+            <div className="font-bold text-foreground">Approval → Obert</div>
             <p className="text-muted-foreground">Only the relationship owner approves. Idempotent Obert payload, engagement row written back, outcome callbacks update the founder view.</p>
           </div>
         </div>
@@ -100,7 +100,7 @@ export default function ArchitectureTab({ tokenStats, storageMode, aiConfigured,
       <div className="bg-card border rounded-xl p-4 text-xs text-foreground/85 flex items-start gap-2.5">
         <AlertTriangle className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
         <div>
-          <strong>Covered by the automated test suite (48 tests, run on every change):</strong> Hard DNC (E07), Reorg Hold (E26), Non-Commercial Only (E28), Educational-Only (E08), Cloud Pitch Opt-Out (E16), Job-Change Reset (E09), Temporal Re-Opening post-audit (E13), Incumbent Lock on Buying vs Educational Openness (E20 on R01 vs R04), Scope Disambiguation (E12 → AgentProof not AgentFence; E15 → DataAtlas not DataHarbor; E23 Blocked on AgentFence yet Open on AgentProof), Unmet Portfolio Whitespace (E29), stale pending intros (E04, E19), holds that expire with the as-of date (E03, E26), reworded notes, and the server's permission checks.
+          <strong>Covered by the automated test suite (56 tests, run on every change):</strong> Hard DNC (E07), Reorg Hold (E26), Non-Commercial Only (E28), Educational-Only (E08), Cloud Pitch Opt-Out (E16), Job-Change Reset (E09), Temporal Re-Opening post-audit (E13), Incumbent Lock on Buying vs Educational Openness (E20 on R01 vs R04), Scope Disambiguation (E12 → AgentProof not AgentFence; E15 → DataAtlas not DataHarbor; E23 Blocked on AgentFence yet Open on AgentProof), Unmet Portfolio Whitespace (E29), stale pending intros (E04, E19), holds that expire with the as-of date (E03, E26), reworded notes, and the server's permission checks.
         </div>
       </div>
     </div>

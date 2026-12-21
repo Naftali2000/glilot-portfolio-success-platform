@@ -12,8 +12,6 @@ import ArchitectureTab from '../src/components/ArchitectureTab.jsx';
 import FounderPortal from '../src/components/FounderPortal.jsx';
 import TopNav from '../src/components/TopNav.jsx';
 import Overview from '../src/components/Overview.jsx';
-import AppSidebar from '../src/components/AppSidebar.jsx';
-import { SidebarProvider } from '../src/components/ui/sidebar';
 import { TooltipProvider } from '../src/components/ui/tooltip';
 
 const renderToString = (el) => renderHtml(<TooltipProvider>{el}</TooltipProvider>);
@@ -35,7 +33,9 @@ describe('screens render', () => {
     expect(renderToString(<TopNav user={user} asOf="2026-12-20" setAsOf={() => {}} tokenStats={{ calls: 0 }} onSignOut={noop} title="Overview" />)).toContain('Overview');
     expect(renderToString(<Overview state={state} user={user} asOf="2026-12-20" onGo={() => {}} onOpenRequest={() => {}} />)).toContain('All requests');
     const sections = [{ id: 'overview', group: 'Workspace', label: 'Overview', icon: () => null }];
-    expect(renderToString(<SidebarProvider><AppSidebar sections={sections} active="overview" onSelect={() => {}} user={user} onSignOut={noop} /></SidebarProvider>)).toContain('Partner A');
+    const bar = renderToString(<TopNav user={user} asOf="2026-12-20" setAsOf={() => {}} tokenStats={{ calls: 0 }} onSignOut={noop} sections={sections} activeSection="overview" onSelectSection={() => {}} />);
+    expect(bar).toContain('Partner A');
+    expect(bar).toContain('aria-label="Overview"');
   });
   it('founder portal', () => {
     const view = projectFounderView(state, 'P01', makeContext(state, '2026-12-20'));

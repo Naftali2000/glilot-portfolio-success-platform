@@ -29,6 +29,7 @@ import { BarList } from './BarList';
 import { countHoldReasons } from './guardrailNames';
 import { matchRequestAgainstNetwork, buildDeterministicDraft, makeContext } from '../engine/matchingEngine';
 import { api } from '../api';
+import { toast } from 'sonner';
 import MatchMap from './MatchMap';
 
 // Bring an executive's card into view and flash it, from the map above.
@@ -248,9 +249,15 @@ export default function InternalConsole({
 
   function handleCopyDraft() {
     if (!draftData) return;
-    navigator.clipboard?.writeText(`Subject: ${draftData.subject}\n\n${draftData.body}`);
-    setCopiedToast(true);
-    setTimeout(() => setCopiedToast(false), 1800);
+    // Clipboard access can be refused (permissions, insecure context): only
+    // say "Copied" when it worked.
+    Promise.resolve(navigator.clipboard?.writeText(`Subject: ${draftData.subject}\n\n${draftData.body}`))
+      .then(() => {
+        if (!navigator.clipboard) throw new Error('no clipboard');
+        setCopiedToast(true);
+        setTimeout(() => setCopiedToast(false), 1800);
+      })
+      .catch(() => toast.error('Could not copy. Select the text and copy it instead.'));
   }
 
   const activeAiAnalysis = currentMatch ? aiAnalysisMap[currentMatch.request['Request ID']] : null;
@@ -360,7 +367,7 @@ export default function InternalConsole({
               <EmptyHeader>
                 <EmptyMedia variant="icon"><Search /></EmptyMedia>
                 <EmptyTitle>Pick a request</EmptyTitle>
-                <EmptyDescription>Choose a founder request on the left to see who we can introduce.</EmptyDescription>
+                <EmptyDescription>Choose a founder request in the list to see who we can introduce.</EmptyDescription>
               </EmptyHeader>
             </Empty>
           </Card>
