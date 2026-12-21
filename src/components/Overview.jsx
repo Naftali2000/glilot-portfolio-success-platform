@@ -5,7 +5,8 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table';
 import StatusBadge, { requestStatusTone } from './StatusBadge';
 import KpiStrip from './KpiStrip';
-import { BarList, SplitBarList } from './BarList';
+import { BarList } from './BarList';
+import PortfolioMap from './PortfolioMap';
 import { useSortable, SortHead } from './sortable';
 import { countHoldReasons, holdName } from './guardrailNames';
 import { matchRequestAgainstNetwork, computeNetworkInsights, makeContext } from '../engine/matchingEngine';
@@ -144,6 +145,19 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
       <KpiStrip state={state} user={user} asOf={asOf} onGo={onGo} />
 
       <div className="grid gap-x-10 gap-y-10 md:grid-cols-2 xl:grid-cols-3 *:min-w-0">
+        <ChartCard
+          title="Who we can introduce, by company"
+          description="Executives cleared by every rule versus those held back, summed over each company's requests."
+          className="md:col-span-2 xl:col-span-3"
+        >
+          <PortfolioMap
+            companies={data.companies}
+            totalRequests={total}
+            onSelect={(c) => pick('company', c.company, c.company)}
+            selected={sel('company')}
+          />
+        </ChartCard>
+
         <ChartCard title="Requests by status" description="Every founder request in the portfolio.">
           <ChartContainer config={statusConfig} className="mx-auto aspect-square h-[230px]">
             <PieChart>
@@ -205,22 +219,6 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
           )}
         </ChartCard>
 
-        <ChartCard
-          title="Who we can introduce, by company"
-          description="Executives cleared by every rule versus those held back, summed over each company's requests."
-          className="md:col-span-2"
-        >
-          <SplitBarList
-            items={data.companies.map((c) => ({ label: c.company, cleared: c.cleared, held: c.held }))}
-            parts={[
-              { key: 'cleared', label: 'Cleared to introduce', short: 'cleared', color: 'var(--chart-1)' },
-              { key: 'held', label: 'Held back', short: 'held', color: 'var(--chart-5)' }
-            ]}
-            ariaLabel="Cleared and held-back executives by company"
-            onSelect={(i) => pick('company', i.label, i.label)}
-            selected={sel('company')}
-          />
-        </ChartCard>
 
         <ChartCard title="Intro outcomes and impact" description="From the engagement history, including intros approved here.">
           <dl className="grid grid-cols-3 gap-3 pb-3 border-b">

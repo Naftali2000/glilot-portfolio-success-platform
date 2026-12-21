@@ -32,7 +32,7 @@ Demo accounts: `admin@glilot.demo`, `partner.a|b|c@glilot.demo`, `founder@<compa
 
 Everything below is live and covered by tests.
 
-- **Design:** quiet palette with Glilot blue as the one accent; status shown by small dots; inset light sidebar; Geist font; open sections instead of boxed cards; light/dark; phone layouts checked at 390 px.
+- **Design:** night "glass" theme by default (Glilot-navy glow, glass panels, Glilot blue as the one accent), light mode still available; floating top toolbar instead of a sidebar; orb maps on Overview (portfolio) and Requests & matching (request → cleared / held back → executives); Geist font; phone layouts checked at 390 px.
 - **Overview:** KPI strip; requests by status; why people are held back; unmet demand; who we can introduce by company; impact figures (intro-to-meeting rate, requests we can act on, days to first approved intro); intro outcomes. Clicking a status, hold reason or company filters the requests table. Ranked counts use one aligned list layout (`src/components/BarList.jsx`).
 - **Founder portal:** five-step timeline per request; names only after Meeting Booked, and only on that request; founders can answer "Needs clarification" requests in place (`addDetail` in `api/founder.js`).
 - **AI:** Gemini 3.5 Flash-Lite, fallback 3.8 Flash, rule-based fallback for everything. Prompts get today's date and the founder's timing. An AI hold covering more than half of all topics falls back to the rule-based reading (`guardOverbroadTopics` in `src/engine/signals.js`).

@@ -29,6 +29,17 @@ import { BarList } from './BarList';
 import { countHoldReasons } from './guardrailNames';
 import { matchRequestAgainstNetwork, buildDeterministicDraft, makeContext } from '../engine/matchingEngine';
 import { api } from '../api';
+import MatchMap from './MatchMap';
+
+// Bring an executive's card into view and flash it, from the map above.
+function jumpToExec(id) {
+  const el = document.getElementById(`exec-${id}`);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.remove('exec-flash');
+  void el.offsetWidth;
+  el.classList.add('exec-flash');
+}
 
 const REQUEST_STATUSES = ['New', 'In review', 'Needs clarification', 'Matched', 'Completed'];
 const OWNERS = ['Unassigned', 'Partner A', 'Partner B', 'Partner C'];
@@ -364,6 +375,8 @@ export default function InternalConsole({
           </Card>
         ) : (
           <>
+            <MatchMap match={currentMatch} onPickExec={jumpToExec} />
+
             {/* Selected Request Control Header */}
             <Card className="gap-4 p-5">
               <StepLabel n={1} text="What the founder asked for" />
@@ -504,6 +517,7 @@ export default function InternalConsole({
                   return (
                     <Card
                       key={ex['Executive ID']}
+                      id={`exec-${ex['Executive ID']}`}
                       className={`gap-3 p-4 ${m.eligibilityStatus === 'CAUTION' ? 'border-amber-300 dark:border-amber-500/40' : ''}`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -627,7 +641,7 @@ export default function InternalConsole({
                 <HoldBreakdown blocked={currentMatch.blockedRelevant} />
                 <div className="divide-y divide-border">
                   {currentMatch.blockedRelevant.map((m) => (
-                    <div key={m.executive['Executive ID']} className="p-3.5 text-xs space-y-1.5">
+                    <div key={m.executive['Executive ID']} id={`exec-${m.executive['Executive ID']}`} className="p-3.5 text-xs space-y-1.5 scroll-mt-24">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <span className="font-bold text-foreground">{m.executive.Name}</span>{' '}

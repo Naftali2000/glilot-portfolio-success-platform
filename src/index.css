@@ -567,3 +567,52 @@ footer { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 }
 .dark button.bg-primary:not([data-slot]):hover { filter: brightness(1.1); }
 .dark span.bg-primary.rounded-full { background: oklch(0.55 0.21 266); color: white; box-shadow: 0 0 12px -2px oklch(0.55 0.22 266 / 0.9); }
+
+/* ==== Orb maps (Requests and Overview) ================================== */
+.orb-core {
+  background: radial-gradient(circle at 34% 28%, oklch(0.93 0.05 266) 0%, oklch(0.66 0.19 266) 30%, oklch(0.4 0.22 266) 62%, oklch(0.2 0.1 266) 100%);
+  box-shadow: 0 0 0 1px oklch(0.75 0.15 266 / 0.35), 0 0 40px -4px oklch(0.55 0.24 266 / 0.75), inset 0 -8px 18px oklch(0.15 0.08 266 / 0.6);
+}
+.orb-ring { color: var(--brand); opacity: 0.8; animation: orb-spin 60s linear infinite; }
+@keyframes orb-spin { to { transform: rotate(360deg); } }
+.map-person { transition: transform 0.15s ease; }
+.map-person:hover { transform: translateX(2px) translateY(-50%); }
+.map-person:not(.absolute):hover { transform: translateX(2px); }
+.dark .map-dot { box-shadow: 0 0 10px 1px currentColor; }
+.dark .map-dot.bg-brand { color: oklch(0.6 0.22 266); }
+.dark .map-dot.bg-amber-500 { color: oklch(0.7 0.1 72); }
+.dark .map-branch {
+  background: linear-gradient(160deg, oklch(0.3 0.08 267 / 0.6), oklch(0.18 0.04 268 / 0.6));
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.06);
+}
+.dark .map-branch-on {
+  background: linear-gradient(160deg, oklch(0.42 0.16 266 / 0.55), oklch(0.24 0.08 267 / 0.6));
+  border-color: oklch(0.72 0.16 266 / 0.7);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.1), 0 0 28px -6px oklch(0.55 0.22 266 / 0.85);
+}
+.map-line-on { filter: drop-shadow(0 0 3px oklch(0.55 0.22 266 / 0.8)); }
+.exec-flash { animation: exec-flash 1.6s ease-out; }
+@keyframes exec-flash {
+  0%, 30% { box-shadow: 0 0 0 2px var(--brand), 0 0 30px -4px var(--brand); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* ==== Top toolbar ======================================================= */
+.dark .toolbar-group,
+.dark .account-chip {
+  background: linear-gradient(180deg, oklch(0.27 0.07 267 / 0.6), oklch(0.17 0.04 268 / 0.6));
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.07), 0 10px 30px -18px oklch(0 0 0 / 0.9);
+}
+.dark .toolbar-btn[data-active] {
+  background: linear-gradient(180deg, oklch(0.45 0.17 266 / 0.75), oklch(0.32 0.12 266 / 0.6));
+  color: white;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.14), 0 0 18px -4px oklch(0.55 0.22 266 / 0.9);
+}
+.dark .toolbar-btn[data-active] svg { filter: drop-shadow(0 0 5px oklch(0.7 0.18 266 / 0.9)); }
+.pm-dot-lit { background: radial-gradient(circle at 35% 30%, oklch(0.92 0.05 266), oklch(0.6 0.2 266) 45%, oklch(0.35 0.2 266)); box-shadow: 0 0 14px -1px oklch(0.55 0.22 266 / 0.85); }
+.pm-dot-dim { background: radial-gradient(circle at 35% 30%, oklch(0.8 0.01 265), oklch(0.5 0.02 265) 60%, oklch(0.3 0.02 265)); }
+.pm-node-on .pm-dot { outline: 2px solid var(--brand); outline-offset: 3px; }
+.pm-node { transition: filter 0.15s ease; }
+.pm-node:hover { filter: brightness(1.15); }

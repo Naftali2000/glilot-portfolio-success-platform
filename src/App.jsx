@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 
 import { LayoutDashboard, Send, Database, Sparkles, Layers, AlertCircle, Loader2, PieChart, Inbox } from 'lucide-react';
 import { api } from './api';
 import { toast } from 'sonner';
-import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Toaster } from '@/components/ui/sonner';
@@ -12,7 +11,6 @@ import TopNav from './components/TopNav';
 // Charts and the spreadsheet reader load only when their screen opens, so
 // founders and the first page never download them.
 const Overview = lazy(() => import('./components/Overview'));
-import AppSidebar from './components/AppSidebar';
 import Login from './components/Login';
 import FounderPortal from './components/FounderPortal';
 import InternalConsole from './components/InternalConsole';
@@ -145,12 +143,17 @@ export default function App() {
       title={isInternal ? section.label : founderView?.company?.Name || 'Founder portal'}
       storageMode={internal?.storageMode}
       aiConfigured={internal?.aiConfigured}
-      withSidebar={isInternal}
+      sections={isInternal ? SECTIONS : undefined}
+      activeSection={internalTab}
+      onSelectSection={(id) => {
+        setInternalTab(id);
+        if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
+      }}
     />
   );
 
   const body = (
-    <main className={`${isInternal ? 'max-w-[1400px]' : 'max-w-7xl mx-auto'} w-full px-4 sm:px-8 py-5 sm:py-7 flex-1 space-y-6`}>
+    <main className={`${isInternal ? 'max-w-[1600px]' : 'max-w-7xl'} mx-auto w-full px-4 sm:px-8 py-5 sm:py-7 flex-1 space-y-6`}>
       {readingNotes && (
         <Alert>
           <Loader2 className="animate-spin" />
@@ -259,26 +262,12 @@ export default function App() {
     </footer>
   );
 
-  if (!isInternal) {
-    return (
-      <div className="min-h-screen flex flex-col bg-background">
-        {topNav}
-        {body}
-        <Toaster theme={theme} position="bottom-right" richColors closeButton />
-        {footer}
-      </div>
-    );
-  }
-
   return (
-    <SidebarProvider>
-      <AppSidebar sections={SECTIONS} active={internalTab} onSelect={setInternalTab} user={user} onSignOut={handleSignOut} />
-      <SidebarInset className="bg-background min-w-0 md:border md:border-sidebar-border md:shadow-none">
-        {topNav}
-        {body}
-        {footer}
-      </SidebarInset>
+    <div className="min-h-screen flex flex-col bg-background">
+      {topNav}
+      {body}
       <Toaster theme={theme} position="bottom-right" richColors closeButton />
-    </SidebarProvider>
+      {footer}
+    </div>
   );
 }
