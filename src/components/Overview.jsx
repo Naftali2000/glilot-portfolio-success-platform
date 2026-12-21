@@ -43,7 +43,7 @@ const OUTCOME_COLOR = {
 // An open section: a clear heading and a hairline above, no frame around it.
 function ChartCard({ title, description, children, className }) {
   return (
-    <section className={`min-w-0 border-t pt-4 space-y-4 ${className || ''}`}>
+    <section className={`glass-panel min-w-0 border-t pt-4 space-y-4 ${className || ''}`}>
       <header className="space-y-0.5">
         <h2 className="text-sm font-semibold">{title}</h2>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
@@ -236,7 +236,7 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
         </ChartCard>
       </div>
 
-      <section ref={tableRef} className="min-w-0 border-t pt-4 space-y-3 scroll-mt-20">
+      <section ref={tableRef} className="glass-panel min-w-0 border-t pt-4 space-y-3 scroll-mt-20">
         <header className="flex flex-wrap items-end justify-between gap-2">
           <div className="space-y-0.5">
             <h2 className="text-sm font-semibold">{filter ? `Requests: ${filter.label}` : 'All requests'} <span className="font-normal text-muted-foreground tabular-nums">{rows.length}</span></h2>

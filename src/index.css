@@ -233,41 +233,46 @@
 }
 
 .dark {
-  --background: oklch(0.165 0.004 265);
-  --foreground: oklch(0.95 0.003 260);
-  --card: oklch(0.2 0.005 265);
-  --card-foreground: oklch(0.95 0.003 260);
-  --popover: oklch(0.22 0.005 265);
-  --popover-foreground: oklch(0.95 0.003 260);
-  --primary: oklch(0.95 0.003 260);
-  --primary-foreground: oklch(0.2 0.005 265);
-  --secondary: oklch(0.26 0.005 265);
-  --secondary-foreground: oklch(0.95 0.003 260);
-  --muted: oklch(0.245 0.005 265);
-  --muted-foreground: oklch(0.7 0.01 262);
-  --accent: oklch(0.27 0.006 265);
-  --accent-foreground: oklch(0.95 0.003 260);
-  --destructive: oklch(0.66 0.12 25);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.66 0.12 266);
-  --brand: oklch(0.7 0.13 266);
-  --brand-foreground: oklch(0.17 0.004 265);
-  --success: oklch(0.7 0.08 162);
-  --success-foreground: oklch(0.17 0.004 265);
-  --chart-1: oklch(0.68 0.13 266);
-  --chart-2: oklch(0.52 0.07 262);
-  --chart-3: oklch(0.74 0.085 75);
-  --chart-4: oklch(0.66 0.095 25);
-  --chart-5: oklch(0.4 0.008 260);
-  --sidebar: oklch(0.145 0.004 265);
-  --sidebar-foreground: oklch(0.85 0.006 260);
-  --sidebar-primary: oklch(0.7 0.13 266);
-  --sidebar-primary-foreground: oklch(0.17 0.004 265);
-  --sidebar-accent: oklch(0.23 0.005 265);
-  --sidebar-accent-foreground: oklch(0.97 0.003 260);
-  --sidebar-border: oklch(1 0 0 / 7%);
-  --sidebar-ring: oklch(0.66 0.12 266);
+  /* Night mode: deep Glilot navy lit by a soft blue glow, glass panels. */
+  --background: oklch(0.135 0.03 268);
+  --foreground: oklch(0.96 0.006 260);
+  --card: oklch(0.2 0.045 267 / 0.55);
+  --card-foreground: oklch(0.96 0.006 260);
+  --popover: oklch(0.19 0.04 267);
+  --popover-foreground: oklch(0.96 0.006 260);
+  --primary: oklch(0.96 0.006 260);
+  --primary-foreground: oklch(0.17 0.03 268);
+  --secondary: oklch(0.26 0.04 267 / 0.6);
+  --secondary-foreground: oklch(0.96 0.006 260);
+  --muted: oklch(0.25 0.04 267 / 0.55);
+  --muted-foreground: oklch(0.74 0.025 262);
+  --accent: oklch(0.3 0.06 267 / 0.55);
+  --accent-foreground: oklch(0.97 0.006 260);
+  --destructive: oklch(0.68 0.13 25);
+  --border: oklch(0.85 0.05 265 / 11%);
+  --input: oklch(0.85 0.05 265 / 16%);
+  --ring: oklch(0.68 0.17 266);
+  /* Glilot blue, lifted so it glows on navy. */
+  --brand: oklch(0.68 0.17 266);
+  --brand-foreground: oklch(0.99 0 0);
+  --success: oklch(0.72 0.09 162);
+  --success-foreground: oklch(0.17 0.03 268);
+  --chart-1: oklch(0.66 0.18 266);
+  --chart-2: oklch(0.5 0.09 264);
+  --chart-3: oklch(0.78 0.09 78);
+  --chart-4: oklch(0.68 0.11 25);
+  --chart-5: oklch(0.42 0.03 265);
+  --sidebar: transparent;
+  --sidebar-foreground: oklch(0.86 0.02 262);
+  --sidebar-primary: oklch(0.68 0.17 266);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.42 0.14 266 / 0.28);
+  --sidebar-accent-foreground: oklch(0.98 0.005 260);
+  --sidebar-border: oklch(0.85 0.05 265 / 9%);
+  --sidebar-ring: oklch(0.68 0.17 266);
+  --glass: radial-gradient(120% 70% at 0% 0%, oklch(0.62 0.2 266 / 0.16), transparent 60%), linear-gradient(160deg, oklch(0.32 0.09 267 / 0.55) 0%, oklch(0.21 0.055 267 / 0.45) 42%, oklch(0.15 0.03 268 / 0.55) 100%);
+  --glass-edge: oklch(0.85 0.09 265 / 16%);
+  --glow: oklch(0.55 0.22 266);
 }
 
 @layer base {
@@ -407,3 +412,158 @@ label:has(input[type='checkbox']) { cursor: pointer; }
 }
 
 footer { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+
+/* ==== Night glass look ===================================================
+   Applied only in dark mode (the default). Pure styling: every screen shows
+   the same content as before. */
+.dark body {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(1100px 620px at 78% -8%, oklch(0.45 0.22 266 / 0.55), transparent 62%),
+    radial-gradient(900px 640px at -5% 105%, oklch(0.4 0.18 266 / 0.4), transparent 60%),
+    radial-gradient(700px 500px at 45% 55%, oklch(0.3 0.1 266 / 0.14), transparent 70%);
+  background-attachment: fixed;
+}
+.dark [data-slot='sidebar-wrapper'] { background: transparent !important; }
+.dark [data-slot='sidebar-inset'] {
+  background: linear-gradient(170deg, oklch(0.2 0.06 267 / 0.35), oklch(0.12 0.03 268 / 0.4));
+  box-shadow: inset 0 1px 0 var(--glass-edge), 0 0 0 1px var(--border), 0 30px 80px -40px oklch(0 0 0 / 0.8);
+  backdrop-filter: blur(6px);
+}
+.dark [data-slot='sidebar-inner'],
+.dark [data-sidebar='sidebar'] { background: transparent; }
+.dark [data-mobile='true'][data-sidebar='sidebar'],
+.dark [data-slot='sheet-content'] { background: oklch(0.15 0.035 268 / 0.96); backdrop-filter: blur(20px); }
+
+/* Header floats over the glow. */
+.dark header.sticky {
+  background: oklch(0.15 0.035 268 / 0.55) !important;
+  backdrop-filter: blur(16px) saturate(140%);
+  border-color: var(--border);
+}
+
+/* Glass panels. */
+.dark [data-slot='card'],
+.dark main .bg-card,
+.dark main .bg-white {
+  background-image: var(--glass);
+  background-color: transparent;
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 18px 50px -28px oklch(0 0 0 / 0.85);
+  backdrop-filter: blur(14px);
+}
+.dark [data-slot='dialog-content'],
+.dark [data-slot='popover-content'],
+.dark [data-slot='tooltip-content'] {
+  background: linear-gradient(160deg, oklch(0.24 0.06 267 / 0.96), oklch(0.16 0.035 268 / 0.97));
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.07), 0 30px 80px -30px oklch(0 0 0 / 0.9), 0 0 60px -20px oklch(0.5 0.2 266 / 0.35);
+  backdrop-filter: blur(18px);
+}
+.dark [data-slot='dialog-overlay'],
+.dark [data-slot='sheet-overlay'] { background: oklch(0.08 0.03 268 / 0.6); backdrop-filter: blur(4px); }
+
+/* Pill controls. */
+.dark [data-slot='button'] { border-radius: 9999px; }
+.dark [data-slot='button'][data-variant='outline'],
+.dark [data-slot='button'][data-variant='secondary'] {
+  background: linear-gradient(180deg, oklch(0.32 0.07 267 / 0.45), oklch(0.22 0.05 267 / 0.35));
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.07);
+}
+.dark [data-slot='button'][data-variant='outline']:hover,
+.dark [data-slot='button'][data-variant='secondary']:hover {
+  border-color: oklch(0.7 0.15 266 / 0.45);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 0 18px -4px oklch(0.55 0.22 266 / 0.55);
+}
+.dark [data-slot='button'][data-variant='default'] {
+  background: linear-gradient(180deg, oklch(0.62 0.2 266), oklch(0.47 0.23 266));
+  color: white;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.25), 0 0 0 1px oklch(0.7 0.18 266 / 0.5), 0 8px 26px -8px oklch(0.5 0.24 266 / 0.8);
+}
+.dark [data-slot='button'][data-variant='default']:hover { filter: brightness(1.1); }
+.dark [data-slot='badge'] { border-radius: 9999px; }
+
+/* Fields look like frosted inputs. */
+.dark [data-slot='input'],
+.dark [data-slot='textarea'],
+.dark [data-slot='native-select'],
+.dark header label {
+  background: oklch(0.12 0.03 268 / 0.55) !important;
+  border-color: var(--input);
+  border-radius: 9999px;
+}
+.dark [data-slot='textarea'] { border-radius: 14px; }
+.dark [data-slot='input']:focus-visible,
+.dark [data-slot='textarea']:focus-visible,
+.dark [data-slot='native-select']:focus-visible {
+  border-color: oklch(0.7 0.16 266 / 0.7);
+  box-shadow: 0 0 0 3px oklch(0.55 0.2 266 / 0.25), 0 0 24px -6px oklch(0.55 0.22 266 / 0.6);
+}
+
+/* Tabs and toggles: a lit segment for the active choice. */
+.dark [data-slot='tabs-list'],
+.dark [data-slot='toggle-group'] {
+  background: oklch(0.12 0.03 268 / 0.55);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+}
+.dark [data-slot='tabs-trigger'],
+.dark [data-slot='toggle-group-item'] { border-radius: 9999px !important; }
+.dark [data-slot='tabs-trigger'][data-state='active'],
+.dark [data-slot='toggle-group-item'][data-state='on'] {
+  background: linear-gradient(180deg, oklch(0.4 0.14 266 / 0.75), oklch(0.3 0.11 266 / 0.6)) !important;
+  border-color: oklch(0.7 0.16 266 / 0.45) !important;
+  color: white !important;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.12), 0 0 20px -6px oklch(0.55 0.22 266 / 0.7);
+}
+
+/* Sidebar: the active item glows. */
+.dark [data-sidebar='menu-button'][data-active='true'] {
+  background: linear-gradient(90deg, oklch(0.45 0.18 266 / 0.4), oklch(0.35 0.12 266 / 0.12));
+  box-shadow: inset 0 0 0 1px oklch(0.7 0.16 266 / 0.3), 0 0 22px -8px oklch(0.55 0.22 266 / 0.8);
+}
+.dark [data-sidebar='menu-button'][data-active='true'] > svg { filter: drop-shadow(0 0 6px oklch(0.65 0.2 266 / 0.9)); }
+
+/* Brand marks and numbers. */
+.dark .bg-\[\#0000B7\] { box-shadow: 0 0 0 1px oklch(0.7 0.18 266 / 0.5), 0 0 22px -4px oklch(0.5 0.24 266 / 0.9); }
+.dark .text-2xl.font-semibold,
+.dark .text-3xl.font-semibold,
+.dark .text-4xl.font-semibold { font-weight: 400; letter-spacing: -0.02em; }
+.dark .bg-brand { box-shadow: 0 0 12px -2px oklch(0.55 0.22 266 / 0.9); }
+
+/* Thin bars (BarList, progress) get a lit fill. */
+.dark [data-slot='progress'] { background: oklch(1 0 0 / 0.07); }
+.dark [data-slot='progress-indicator'],
+.dark .bar-fill { background: linear-gradient(90deg, oklch(0.5 0.22 266), oklch(0.72 0.15 262)); box-shadow: 0 0 10px -1px oklch(0.55 0.22 266 / 0.8); }
+
+/* Tables sit on glass, rows highlight softly. */
+.dark [data-slot='table-row']:hover { background: oklch(0.45 0.15 266 / 0.1); }
+.dark [data-slot='table-header'] [data-slot='table-row'] { border-color: var(--glass-edge); }
+
+.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: oklch(0.5 0.08 266 / 0.4); }
+.dark .h-1\.5.rounded-full > div { box-shadow: 0 0 10px -1px oklch(0.55 0.22 266 / 0.7); }
+
+/* Open sections become glass panels at night. */
+.dark .glass-panel,
+.dark .glass-bar {
+  background-image: var(--glass);
+  border: 1px solid var(--glass-edge) !important;
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 18px 50px -28px oklch(0 0 0 / 0.85);
+  backdrop-filter: blur(14px);
+}
+.dark .glass-panel { padding: 1.25rem; }
+.dark .glass-bar { padding: 1rem 1.25rem; }
+.dark .glass-bar > * { border-color: var(--glass-edge); }
+.dark .glass-bar .text-2xl { font-size: 1.875rem; line-height: 2.25rem; font-weight: 300; }
+.dark .min-h-screen.bg-background { background: transparent; }
+/* Plain buttons styled as the primary action get the same lit blue pill. */
+.dark button.bg-primary:not([data-slot]) {
+  background: linear-gradient(180deg, oklch(0.62 0.2 266), oklch(0.47 0.23 266));
+  color: white;
+  border-radius: 9999px;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.25), 0 0 0 1px oklch(0.7 0.18 266 / 0.5), 0 8px 26px -8px oklch(0.5 0.24 266 / 0.8);
+}
+.dark button.bg-primary:not([data-slot]):hover { filter: brightness(1.1); }
+.dark span.bg-primary.rounded-full { background: oklch(0.55 0.21 266); color: white; box-shadow: 0 0 12px -2px oklch(0.55 0.22 266 / 0.9); }

@@ -2,5 +2,5 @@
 // inline, so the Content-Security-Policy needs no inline-script exception.
 try {
   var t = localStorage.getItem('glilot-theme');
-  if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+  if (t !== 'light') document.documentElement.classList.add('dark');
 } catch (e) {}

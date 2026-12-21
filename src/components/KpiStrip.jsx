@@ -36,7 +36,7 @@ export default function KpiStrip({ state, user, asOf, onGo }) {
   };
 
   return (
-    <section aria-label="Today at a glance" className="grid grid-cols-2 lg:grid-cols-5 gap-y-4 border-y py-4 lg:divide-x divide-border">
+    <section aria-label="Today at a glance" className="glass-bar grid grid-cols-2 lg:grid-cols-5 gap-y-4 border-y py-4 lg:divide-x divide-border">
       {tiles.map((t) => {
         const Icon = t.icon;
         const f = t.flag && FLAG[t.flag];

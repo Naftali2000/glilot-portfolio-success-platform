@@ -1,5 +1,5 @@
 // Light / dark theme. The choice is kept in localStorage; with no choice the
-// operating system setting decides. index.html applies it before first paint.
+// night (glass) theme is the default. index.html applies it before first paint.
 import { useEffect, useState } from 'react';
 
 const KEY = 'glilot-theme';
@@ -8,7 +8,7 @@ function initialTheme() {
   if (typeof window === 'undefined') return 'light';
   const saved = window.localStorage.getItem(KEY);
   if (saved === 'light' || saved === 'dark') return saved;
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'dark';
 }
 
 export function useTheme() {

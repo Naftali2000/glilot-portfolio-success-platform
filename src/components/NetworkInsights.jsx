@@ -6,7 +6,7 @@ import { computeNetworkInsights, makeContext } from '../engine/matchingEngine';
 // a small marker where it means something (overdue, on hold).
 function Section({ icon: Icon, title, count, description, marker, children }) {
   return (
-    <section className="min-w-0 border-t pt-4">
+    <section className="glass-panel min-w-0 border-t pt-4">
       <header className="flex items-start gap-2.5 pb-2">
         <Icon className="size-4 mt-0.5 text-muted-foreground shrink-0" aria-hidden="true" />
         <div className="min-w-0 flex-1">
