@@ -119,7 +119,7 @@ export default function App() {
     { id: 'overview', group: 'Workspace', label: 'Overview', icon: PieChart, purpose: 'Where every founder request stands, who we can introduce, and why people are held back.' },
     { id: 'triage', group: 'Workspace', label: 'Requests & matching', icon: Inbox, purpose: 'Pick a founder request, see who in the network we can introduce, and draft the outreach.' },
     { id: 'obert', group: 'Workspace', label: 'Outreach queue', icon: Send, count: awaiting || undefined, alert: awaiting > 0, purpose: 'Intros waiting for the relationship owner to approve, and the replies coming back from Obert.' },
-    { id: 'insights', group: 'Workspace', label: 'Catch-ups & signals', icon: Sparkles, purpose: 'Executives we promised to follow up with, intros to chase, and needs no portfolio company covers yet.' },
+    { id: 'insights', group: 'Workspace', label: 'Signals & holds', icon: Sparkles, purpose: 'Intros to chase, who is on hold and until when, and needs no portfolio company covers yet.' },
     { id: 'datalab', group: 'Tools', label: 'Data lab', icon: Database, purpose: 'Add a meeting note or upload the spreadsheet and watch the matches and holds update.' },
     { id: 'architecture', group: 'Tools', label: 'How it works', icon: Layers, purpose: 'How the AI and rules work together, who can see what, and what each AI call costs.' }
   ];
@@ -164,8 +164,8 @@ export default function App() {
       )}
       {!error && ((user.role === 'founder' && !founderView) || (isInternal && !state)) && (
         <div aria-busy="true" aria-label="Loading portfolio data" className="space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            {[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[74px] rounded-xl" />)}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[74px] rounded-xl" />)}
           </div>
           <div className="grid md:grid-cols-3 gap-4">
             {[0, 1, 2].map((i) => <Skeleton key={i} className="h-72 rounded-xl" />)}

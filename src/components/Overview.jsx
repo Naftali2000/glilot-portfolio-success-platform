@@ -199,7 +199,7 @@ export default function Overview({ state, user, asOf, onGo, onOpenRequest }) {
 
         <ChartCard
           title="Unmet demand"
-          description="Topics executives asked about that no portfolio company covers yet. Click one to see who asked, in Catch-ups & signals."
+          description="Topics executives asked about that no portfolio company covers yet. Click one to see who asked, in Signals & holds."
           className="md:col-span-2 xl:col-span-1 xl:col-start-1 xl:row-start-3"
         >
           {data.demand.length === 0 ? (

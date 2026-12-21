@@ -59,7 +59,7 @@ export default function Login({ onSignedIn, theme, onToggleTheme }) {
           <Card className="gap-3">
             <CardHeader>
               <CardTitle className="flex items-center gap-1.5"><Briefcase className="size-4 text-muted-foreground" aria-hidden="true" /> Glilot team</CardTitle>
-              <CardDescription>Triage founder requests, approve intros and track follow-ups.</CardDescription>
+              <CardDescription>Triage founder requests, approve intros and chase open ones.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-1.5">
               {internal.map((a) => (

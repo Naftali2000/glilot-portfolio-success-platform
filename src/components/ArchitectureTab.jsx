@@ -80,7 +80,7 @@ export default function ArchitectureTab({ tokenStats, storageMode, aiConfigured,
           <ul className="space-y-1.5 text-foreground/80 list-disc list-inside">
             <li><strong>Affinity CRM (Inbound):</strong> Scheduled webhook/API sync pulling Person/Organization fields, Relationship Owner, Tier, and timestamped Notes.</li>
             <li><strong>Obert (Outbound + Callback):</strong> Approved drafts POST an idempotent JSON payload (<code>obert_Portfolio_Exec_Request</code>) to Obert; status webhooks (<code>Sent</code>, <code>Replied</code>, <code>Meeting Booked</code>) update both suppression rules and Founder visibility.</li>
-            <li><strong>Slack / Email Digest:</strong> Weekly Partner A/B/C approval queue + overdue VIP catch-up nudges.</li>
+            <li><strong>Slack / Email Digest:</strong> Weekly Partner A/B/C approval queue + nudges for intros with no answer.</li>
           </ul>
         </div>
 

@@ -89,7 +89,7 @@ export default function TopNav({ theme, onToggleTheme, user, asOf, setAsOf, toke
         )}
 
         <label
-          title="Every hold, follow-up and stale-intro rule is evaluated as of this date"
+          title="Every hold and stale-intro rule is evaluated as of this date"
           className={`${isFounder ? 'hidden sm:flex' : 'flex'} items-center gap-1.5 rounded-md border border-input bg-card px-2 h-8 text-xs shadow-xs`}
         >
           <CalendarDays className="size-3.5 text-muted-foreground" aria-hidden="true" />

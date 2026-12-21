@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Clock, CalendarDays, Lightbulb, ShieldOff, Hourglass } from 'lucide-react';
+import { Lightbulb, ShieldOff, Hourglass } from 'lucide-react';
 import { computeNetworkInsights, makeContext } from '../engine/matchingEngine';
 
 // One quiet section style for every list on this page. Color appears only as
@@ -70,50 +70,6 @@ export default function NetworkInsights({ state, asOf }) {
       </Section>
 
       <div className="grid lg:grid-cols-2 gap-x-10 gap-y-10 items-start">
-        <Section
-          icon={Clock}
-          title="Overdue follow-ups we promised"
-          count={insights.overdueFollowups.length}
-          marker={insights.overdueFollowups.length > 0 && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-normal text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-rose-500" aria-hidden="true" /> Past due
-            </span>
-          )}
-        >
-          {insights.overdueFollowups.length === 0 ? (
-            <Empty>Nothing overdue.</Empty>
-          ) : (
-            <ul className="divide-y">
-              {insights.overdueFollowups.map((item) => (
-                <Row
-                  key={item.executive['Executive ID']}
-                  title={item.executive.Name}
-                  meta={<>{item.executive['Relationship Owner']} · <span className="text-rose-700 dark:text-rose-300">due {item.followUpBy.slice(0, 7)}</span></>}
-                >
-                  <div className="text-xs text-muted-foreground">{item.executive.Role}, {item.executive.Company}</div>
-                  <Quote text={`“${item.latestNote.Notes}”`} id={item.latestNote['Note ID']} />
-                </Row>
-              ))}
-            </ul>
-          )}
-        </Section>
-
-        <Section icon={CalendarDays} title="Follow-ups due this month" count={insights.decemberCatchups.length}>
-          {insights.decemberCatchups.length === 0 ? (
-            <Empty>No follow-ups due this month.</Empty>
-          ) : (
-            <ul className="divide-y">
-              {insights.decemberCatchups.map((item) => (
-                <Row key={item.executive['Executive ID']} title={item.executive.Name} meta={`${item.executive['Relationship Owner']} · ${item.executive.Tier}`}>
-                  <div className="text-xs text-muted-foreground">{item.executive.Role}, {item.executive.Company}</div>
-                  <Quote text={`“${item.latestNote.Notes}”`} id={item.latestNote['Note ID']} />
-                </Row>
-              ))}
-            </ul>
-          )}
-        </Section>
-      </div>
-
       <Section
         icon={Hourglass}
         title="Pending intros to chase"
@@ -163,6 +119,7 @@ export default function NetworkInsights({ state, asOf }) {
           </ul>
         )}
       </Section>
+      </div>
     </div>
   );
 }

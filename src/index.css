@@ -658,3 +658,8 @@ footer { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 [data-slot='button'], .pm-node, .map-branch, .map-person { -webkit-tap-highlight-color: transparent; }
 [data-slot='button']:active:not(:disabled) { transform: scale(0.97); }
 .dark [data-slot='button'] { transition: transform 0.15s ease, box-shadow 0.25s ease, filter 0.2s ease, border-color 0.2s ease; }
+
+/* Hover labels: light text on the dark glass, arrow matched to the panel. */
+.dark [data-slot='tooltip-content'] { color: var(--foreground); border: 1px solid var(--glass-edge); }
+.dark [data-slot='tooltip-content'] svg[class*='fill-foreground'],
+.dark [data-slot='tooltip-content'] .bg-foreground { background: oklch(0.2 0.05 267); fill: oklch(0.2 0.05 267); }
